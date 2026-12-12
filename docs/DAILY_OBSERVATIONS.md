@@ -1,11 +1,13 @@
 # Live Daily Batch Observations
 
-**Last updated:** 2026-11-17
+**Last reconciled:** 2026-12-12
 **Status:** approved by Wyn and published in application commit [`bb8d9bb`](https://github.com/wyntheprogrammer/flowertrack-ims/commit/bb8d9bbbc989e8069587e78fefc364286c4fe468).
 
 This revises implementation steps 2 (daily observations) and 3 (closing/catch-up). Stock-In creates the daily row immediately. Successful eligible Admin/Supplier login and logout verify past days. There is no scheduled, midnight, or periodic closing trigger. Dates still identify observations and prevent completing an unfinished day; they do not start processing by themselves.
 
 ## Step 2: live observations
+
+**Current schema note:** inventory batches and daily observations do not contain harvest-date or expiry-date columns. The received date is the receipt/FIFO date; do not reintroduce harvest/expiry fields or infer missing history from them.
 
 1. Stock-In creates the batch and signed receipt movement, then creates its observation for the movement's **Asia/Manila calendar date**, all in the inventory transaction.
 2. Every new spoilage Stock-Out, other-use Stock-Out, completed pickup/delivery issue, receipt correction or batch-metadata movement invokes the same synchronous observer.
@@ -49,7 +51,7 @@ The checkpoint has a revision counter. Closing advances only if both its pending
 
 Receipt/date corrections remain conservative: affected historical days and the correction day are excluded from forecasting when their history cannot be verified. Correction deltas are never labeled spoilage or sales. Diagnostic quantities may be present on an excluded draft, but that is not eligible model history. Storage changes within a day also exclude that day; later stable days can become eligible.
 
-Backdated received/harvest dates do not fabricate outcomes before the first recorded receipt movement. Unknown storage is not inferred. Incomplete, unsupported or inconsistent ledgers remain excluded. Existing imported observations with another/null source are preserved rather than overwritten by this collector.
+Backdated received dates do not fabricate outcomes before the first recorded receipt movement. Unknown storage is not inferred. Incomplete, unsupported or inconsistent ledgers remain excluded. Existing imported observations with another/null source are preserved rather than overwritten by this collector.
 
 ## Prediction eligibility
 
