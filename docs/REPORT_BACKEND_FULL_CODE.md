@@ -1,5 +1,8 @@
 # FlowerTrack — Reports backend: full replacement code
 
+> **Historical code snapshot — not the current source of truth.**
+> Prepared 2026-11-10 against application checkpoint `8e2ec1b`. This document is retained as an implementation-history/reference package; its code and installation instructions may no longer match the current application repository. Do not copy these files over the current project or run old migrations/dependency instructions without comparing them with the current application `main` branch first. For current behavior and approved rules, use `SYSTEM_ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `BUSINESS_LOGIC.md`, `MODULES.md`, and the current application repository.
+
 # Reports backend setup
 
 Prepared 2026-11-10 against the repository Reports UI/routes matching application checkpoint `8e2ec1b`. The current app repository does not yet contain ReportService.php. If you already installed another uncommitted Reports candidate locally, review that local diff before overwriting it.
