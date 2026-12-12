@@ -9,6 +9,8 @@ The Laravel application source is maintained separately:
 
 > This repository is documentation-only. Updating these files does not change the application source code or database.
 
+**Source-code policy:** Complete PHP, JavaScript, Blade, migration, and executable test files belong only in the [FlowerTrack application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). This repository intentionally keeps documentation, setup guidance, architecture, business rules, and concise test/verification summaries—not duplicate source-code snapshots.
+
 ## Current project baseline — 2026-12-12
 
 The documentation has been reconciled against the current application repository's committed migrations, routes, services, and implementation. Use the current reference documents below rather than older dated status notes or prototype descriptions.
