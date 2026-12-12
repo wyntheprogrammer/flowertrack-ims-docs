@@ -1,5 +1,7 @@
 # Inventory Backend Setup
 
+> **Historical setup notes — not the canonical source of code.** This guide was prepared against an earlier application checkpoint. The current implementation and executable tests are maintained in the [FlowerTrack application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). Treat file lists, commands, and expected results below as historical context; verify against the current application branch before using them.
+
 **Last updated:** 2026-11-05
 
 ## Inventory Management backend pushed — 2026-11-05
