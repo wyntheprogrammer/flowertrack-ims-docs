@@ -730,3 +730,8 @@ Application checkpoint: `46e4145`. Dependency manifest/ignore checkpoint: `f2135
 - Owner verification: full suite 107 passed / 1,439 assertions; dedicated suite 9 passed / 62 assertions. Build passed with existing image/chunk warnings. Final browser acceptance of this automatic flow has not been explicitly supplied.
 - This refresh requires an open page request and existing valid completed observations. It does not collect those observations automatically or run while the page is closed.
 
+
+
+## Flower image catalog import — 2026-12-12
+
+To populate the Supplier Flower Management and Client catalog with the categorized image dataset, follow [Flower Image Catalog Import](FLOWER_IMAGE_CATALOG_IMPORT.md). The importer uses the adjusted 694-image ZIP, matches by normalized product name and category, attaches images to unique matches, and creates missing Bouquet products. Preview with `--dry-run` before importing. It does not set prices or create inventory; do not use `migrate:fresh` for this operation.
