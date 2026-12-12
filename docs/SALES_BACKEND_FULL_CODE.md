@@ -1,5 +1,8 @@
 # FlowerTrack — Sales & Payments: full replacement code
 
+> **Historical code snapshot — not the current source of truth.**
+> Prepared 2026-11-07 against application checkpoint `9556331`. This document is retained as an implementation-history/reference package; its code and installation instructions may no longer match the current application repository. Do not copy these files over the current project or run old migrations/dependency instructions without comparing them with the current application `main` branch first. For current behavior and approved rules, use `SYSTEM_ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `BUSINESS_LOGIC.md`, `MODULES.md`, and the current application repository.
+
 Prepared against application checkpoint `9556331`. Each section contains one complete project file. Copy only its code block into the indicated path. PHP tests and browser acceptance remain pending.
 
 # Sales & Payments backend setup
