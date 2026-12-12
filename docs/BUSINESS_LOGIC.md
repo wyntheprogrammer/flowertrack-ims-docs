@@ -1,427 +1,304 @@
 # Business Logic
 
-## Live daily observations and user-activity catch-up - approved checkpoint, 2026-11-17
+**Last reconciled:** 2026-12-12  
+**Application source:** [wyntheprogrammer/flowertrack-ims](https://github.com/wyntheprogrammer/flowertrack-ims), `main`  
+**Purpose:** This document records the approved business rules and the current application behavior. Where the code on `main` does not yet enforce an approved rule, the discrepancy is called out explicitly instead of silently redefining the rule to match the defect.
+
+> **Status terminology:** An approved business rule is not automatically proof that the current application enforces it. “Implemented” refers to code present on application `main`; it does not by itself mean browser acceptance or production deployment has been completed.
+
+## 1. Products: stems and supplier-made bouquets
+
+The catalog supports two distinct product types:
+
+- **Stem** — loose flowers sold and stocked as stems.
+- **Bouquet** — a finished, pre-made bouquet received from the supplier and stocked as bouquets.
 
-Steps 2 and 3 use live daily drafts and user-activity catch-up. Stock-In inserts one draft per batch and Philippine date; spoilage, actual pickup/delivery completion and other inventory movements rebuild that same day's values from the ledger inside the inventory transaction. Successful eligible Admin/Supplier login and logout verify missing completed days, including zero-movement days. Today stays a draft. There is no periodic/date-based scheduler; without eligible login/logout, catch-up waits.
+Rules:
 
-Late changes invalidate derived history and rewind the checkpoint; a revision prevents advancing past a concurrent invalidation. Login/logout share the lock, process at most seven pending dates per event by default, and leave failures pending without blocking authentication. Failed, inactive, temporary-password, Client and Delivery accounts do not trigger catch-up. Existing business and prediction-eligibility rules are preserved. The prior Windows task is disabled and its installer/runner scripts are removed. See [Daily Observations](DAILY_OBSERVATIONS.md) for setup and review.
+- Stems and finished bouquets are separate stock items. Each has its own product code, description, category, minimum-stock threshold, price, and inventory batches.
+- The base unit follows the product type: Stem products use stems; Bouquet products use bouquets.
+- Receiving-unit conversion applies only within the same product's base unit. Never convert a bouquet into component stems or infer a bouquet recipe.
+- Supplier-made bouquets are received directly as finished Bouquet stock. No in-house assembly, bill of materials, or loose-stem deduction is implied.
+- An order may contain both product types. Each order line snapshots product type, base unit, quantity, and price.
+- Selling one bouquet deducts one finished Bouquet unit (or the ordered number of bouquets) only. Do not deduct its component stems again.
+
+The current `flowers.product_type` column supports `Stem` and `Bouquet`. The current inventory batch records retain the receiving unit and conversion factor used for that receipt.
+
+## 2. Inventory and batch management
+
+### 2.1 Stock-In and available stock
+
+- Inventory is batch-based. Each Stock-In creates a distinct batch with a unique batch code.
+- Consolidated On-Hand is derived from usable batch remaining quantities; it is not an independently maintained stock number.
+- Stock-In is accepted only for an Active catalog item.
+- Receiving quantities are converted using the item's configured receiving-unit factor. The factor used is saved on the batch so later unit-setting changes do not rewrite historical receipts.
+- Per-item unit settings provide Bunch, Bundle, and Box factors. Conversion is within the item's own base unit.
+- The batch stores received date, original receiving quantity/unit, conversion factor, initial quantity, remaining quantity, storage condition, and remarks.
+- Storage condition is captured for new Stock-In. The current UI uses Ambient/Chilled choices and preserves an existing custom value when editing; metadata edits can leave the value Unknown (null).
+- Supplier/source is not captured as a batch field.
+
+### 2.2 Reservations versus physical stock
+
+- A confirmed order reserves the requested quantity against each affected product.
+- A reservation reduces the quantity available for other orders, but it does not reduce physical On-Hand or batch remaining quantities.
+- Available-to-allocate stock is usable physical stock less active reservations.
+- Reject an order when its full quantity cannot be reserved. Do not oversell or create a pending-stock queue.
+- Ready for Pickup, Ready for Delivery, and Out for Delivery are preparation/fulfillment states, not independent inventory deductions.
+- A reservation is consumed when the corresponding order stock-out is actually fulfilled, or released when the order is cancelled before stock-out.
 
-**Approved checkpoint:** [`bb8d9bb`](https://github.com/wyntheprogrammer/flowertrack-ims/commit/bb8d9bbbc989e8069587e78fefc364286c4fe468) is published on application main after Wyn's review/approval. Agent-run full regression: **137 passed / 1,760 assertions**; activity observation suite: **28 passed / 239 assertions**. No periodic observation scheduler remains; the prior local Windows task is disabled. This section supersedes older collector-only and timer-based descriptions below.
+### 2.3 Stock-Out, FIFO, and manual movements
 
-**Last updated:** 2026-11-17
+- Customer-order stock deductions must use the order reservation fulfillment workflow, not the manual Stock-Out form.
+- Actual customer-order stock-out uses FIFO by received date and batch ID, and consumes the matching reservation in the same transaction.
+- Manual Stock-Out is for **Spoilage** or **Other use**. It cannot be used to bypass customer-order reservation fulfillment.
+- Spoilage and a specific-batch override require explanatory remarks.
+- Manual Stock-Out cannot exceed usable physical stock after active reservations. Negative inventory is not allowed.
+- FIFO may span multiple batches. A specific batch can be selected for a permitted manual Stock-Out; the override reason is recorded in movement remarks/metadata.
+- Partial batch consumption is allowed. Depleted batches remain for traceability.
+- Manual Stock-In, Stock-Out, receipt corrections, batch metadata changes, and order fulfillment are written to the inventory movement ledger. Corrections append a movement rather than erasing the original movement history.
+- Receipt corrections cannot reduce a batch below already-consumed quantity or reduce product physical stock below active reservations.
+- Every stock operation uses a unique request key and payload fingerprint to prevent duplicate/replayed writes from applying stock twice.
 
-## Storage-condition capture approved — 2026-11-17
+### 2.4 Batch status and retention
 
-- Wyn reviewed the storage workflow, requested dropdowns, and approved committing/pushing the application and updating this documentation.
-- Stock-In requires actual storage condition. Stock-In and Batch Edit use Ambient/Chilled dropdowns; existing saved custom values are retained as an option when editing. Batch Edit permits Unknown (null). Backend validation remains required string, maximum 30 characters for new receipts; optional/nullable string, maximum 30 characters for metadata edits. The dropdown change does not add an enum restriction to the API.
-- Inventory and Batch detail responses/display include storage. Receipt corrections display storage without editing it; changes to existing storage go through Batch Management.
-- Storage is saved on the existing inventory_batches column and included in receipt/metadata snapshots, batch version checks and audit safe fields. Edits append zero-quantity metadata history and do not alter stock, reservations or historical daily observations. No migration or inferred legacy storage was added.
-- Required repository setup installed Laravel Boost v2.10.4 and generated AGENTS.md/CLAUDE.md guidelines plus boost.json; dependency lock changes are included.
-- Agent-run verification: full suite **109 passed / 1,467 assertions**; dedicated Batch suite **9 passed / 146 assertions**; Pint, Composer validation, production build and diff whitespace checks passed. Build retains the known image-reference and large-chunk warnings. Wyn's acceptance is for this storage UI/workflow, not a new claim of completed forecasting browser acceptance or real-world accuracy.
-- Application checkpoint: [`3db137b`](https://github.com/wyntheprogrammer/flowertrack-ims/commit/3db137b3a12194d9ba8a56c7f76c5426492f39e9) (published and verified on main).
-- **Next:** trustworthy completed-day observation collection and reconciliation, then reviewed day closing/catch-up. Dashboard current-risk alerts, final automatic-refresh browser acceptance, Client storefront and real-data/deployment validation remain separate work.
+- Remaining quantity is controlled by Inventory operations, not by direct Batch Management edits.
+- Available, partially used, and depleted states are derived from batch quantities.
+- A batch is marked Spoiled when a Spoilage Stock-Out consumes its entire remaining quantity. A partial spoilage deduction leaves the usable remainder; it does not mark the batch fully spoiled.
+- Ordinary consumption that empties a batch makes it Depleted, not Spoiled.
+- Depleted and spoiled batch records and their movement history are retained.
+- Batch metadata editing does not change physical stock, active reservations, or previously completed daily observations.
+- The approved Batch UI uses search, Show Entries, native sorting, pagination, details/history, and metadata editing. The removed Flower/Status/Date filter row and separate Mark as Spoiled action must not be reintroduced without a new decision.
 
-**Status:** Partially confirmed. Only rules explicitly approved by the project owner are listed as confirmed below. All other rules remain undecided.
+### 2.5 Removed harvest and expiry dates
+
+**Current schema rule:** `inventory_batches` no longer has `harvest_date` or `expiry_date`; `batch_daily_observations` no longer has `harvest_date`. The November 24, 2026 migrations removed these columns.
 
+- Do not require harvest/expiry dates for current Stock-In or Batch Management.
+- Do not show expiry warnings or derive batch status from a harvest/expiry date.
+- The batch's received date remains the receipt date and is used for FIFO ordering.
+- Historical notes below that mention harvest/expiry are superseded and must not be used as current requirements.
 
+## 3. Orders and fulfillment
 
+### 3.1 Order creation and reservation
+
+- Orders may be submitted by an authenticated Client or created by authorized Supplier/Admin staff.
+- Each order has a unique order code, client snapshot, fulfillment method, item lines, monetary totals, status, and history.
+- Supported fulfillment methods are Customer Pickup and Delivery.
+- Each item line snapshots the catalog code/name, product type, base unit, quantity, unit price, and subtotal.
+- Delivery requires an address; Customer Pickup does not.
+- The order total is the item subtotal plus the applicable fee.
+- A new order starts Pending. Admin confirmation checks available-to-allocate stock and creates the reservations.
+- Order edits are limited to Pending or Confirmed orders that do not yet have a payment record. Item changes rebalance reservations atomically.
+- A confirmed order cannot be edited after a payment record exists.
+- Cancellation requires a reason and releases any active reservations. Cancelled orders and their histories are retained.
+- Completed orders cannot be cancelled through ordinary Order Management.
 
-## Flower-level ARIMA forecasting
+### 3.2 Order status flow
 
-Batch daily observations remain the inventory record. Laravel reads completed, unexcluded rows before the Philippine forecast date with positive opening stock and spoiled quantity between zero and opening stock. It groups by flower_id and calendar observation_date, summing opening_quantity and spoiled_quantity. This query leaves every batch record intact. The Flower-level daily spoilage rate is SUM(spoiled_quantity) / SUM(opening_quantity). For example, losses of 2 from 10 and 3 from 90 on the same day give a flower rate of 5/100. Verified zero-spoilage days count; a missing calendar date remains missing.
-
-### Training and evaluation
-
-```mermaid
-flowchart TD
- A["Completed batch observations"] --> B["Pool quantities by flower and date"]
- B --> C["Split daily rates chronologically: 70 / 10 / 20"]
- C --> D["Training: ADF and candidate fitting"]
- D --> E["Validation: select order by forecast error"]
- E --> F["Refit selected order on Training + Validation"]
- F --> G["Forecast untouched Test period and measure errors"]
-```
-
-Run `php artisan spoilage:train` for all flowers or supply one flower ID. For N continuous days the Training set ends at floor(0.70N) and Validation ends at floor(0.80N). Test contains the remaining days. FlowerTrack requires 30 Training observations and nonempty Validation and Test sets. At 43 days the split is 30/4/9; at 42 days Training has only 29. This is a project safeguard. Training also rejects gaps and constant Training history.
-
-The ADF test uses Training alone. An original-series p-value below 0.05 selects d=0. Otherwise the code checks first differences when they vary and uses d=1 even if stationarity is inconclusive. Here d counts differencing operations. With d fixed, p and q each range from 0 through 4, excluding the pair (0,0). For up to 24 candidates, fit on Training, forecast the full Validation period and clip finite predicted rates to [0,1]. Skip failed or invalid candidates. Record Validation MAE, MSE and RMSE plus fitted AIC and BIC. Rank by lowest Validation RMSE, then MAE, AIC and BIC.
-
-Fit a new final model of the selected order on Training + Validation and forecast exactly as many days as are in Test. Clip rates to [0,1] and compare with actual daily Test rates. For error e = predicted rate − actual rate:
-
-| Test metric | Calculation | Interpretation |
-|---|---|---|
-| MAE | mean(abs(e)) | Typical absolute miss on the rate scale |
-| MSE | mean(e²) | Squared error, giving larger misses greater weight |
-| RMSE | sqrt(MSE) | Error on the rate scale, sensitive to larger misses |
-
-Lower is better. MAE of 0.03 means a mean absolute miss of three percentage points. These measures quantify daily rate errors; they do not establish a percentage of batches classified correctly. Test outcomes play no role in selecting the order.
-
-### Live production forecast
-
-```mermaid
-flowchart TD
- A["Saved order + current flower history"] --> B{"Eligible history and successful fit?"}
- B -->|Yes| C["Refit saved order and forecast seven daily rates"]
- B -->|No usable ARIMA| D["Use same-flower weighted historical rate if available"]
- C --> E["Accumulate losses on surviving stock"]
- D --> E
- E --> F["Apply fraction to each batch and classify risk"]
-```
-
-Laravel saves the selected order, ADF result, split sizes, validation and test metrics, version, training date and history range/hash in the nullable JSON flowers.spoilage_model column. Production reuses order metadata and refits coefficients on available history, including days previously held out for evaluation. It skips the candidate search. A version-matching order with history ending before the forecast date, at least 43 continuous dates through yesterday, and a successful finite forecast yield **Flower ARIMA**. Changed batches sharing a flower can reuse its forecast in the bulk Python call.
-
-If the order is unavailable, history is short or gapped, or a supported fit/forecast failure occurs, **Flower historical fallback** repeats that flower’s total spoiled / total opening over the horizon. Empty history yields **InsufficientData**, with no risk label. Missing days are never filled with zero.
-
-ARIMA produces daily rates. Inventory logic converts them to a seven-day fraction from today through day six: begin with F=0; for each clipped daily rate r, update F = F + (1−F) × r. For example, two successive 10% daily losses yield 19% cumulative loss. Laravel multiplies the final fraction by each eligible batch’s current remaining quantity, in its own unit. Two batches of the same flower can therefore have the same fraction but different predicted quantities.
-
-| Low | Medium | High | Critical |
-|---|---|---|---|
-| F < 10% | 10% ≤ F < 25% | 25% ≤ F < 50% | F ≥ 50% |
-
-Predictions are advisory. Actual inventory spoilage is recorded separately. [Verified application source](https://github.com/wyntheprogrammer/flowertrack-ims/tree/b32634471a9dbbadf829ca7d013f11b25fb61b40/scripts/spoilage).
-
-## Stems and supplier-made bouquets — confirmed 2026-11-04
-
-This current scope supersedes earlier stem-only catalog/order assumptions.
-
-- The shop sells both loose flower stems and pre-made bouquets received already assembled from the supplier.
-- Treat stems and finished bouquets as distinct stock items with their own product code, information, minimum-stock threshold, selling price and receiving batch records.
-- Base stock/sales units: Stem for loose flowers; Bouquet for ready-made bouquets. Receiving conversions must remain within the same item's base unit; never infer a bouquet-to-stems conversion.
-- Receive supplier-made bouquets directly through Stock-In as finished Bouquet units. No shop production, assembly recipe/BOM or loose-stem deduction is required for these receipts.
-- Example: receiving 10 bouquets increases finished bouquet stock by 10; loose stem stock is unchanged.
-- Orders may mix items, e.g. 5 stems and 1 bouquet. Snapshot each item's type/unit/price, calculate totals per unit and reserve quantities from each item's own stock.
-- Confirmation reserves stock; Ready for Pickup, Ready for Delivery and Out for Delivery do not deduct physical inventory.
-- Actual collection confirmed as Pickup Completed, or successful Delivered coordinated with the linked order becoming Completed, triggers the order-linked Inventory Stock-Out once. FIFO reduces the corresponding Stem or Bouquet batch quantities and consumes reservations in the same backend transaction.
-- Selling a bouquet deducts finished Bouquet units only; never deduct its component stems again.
-- Keep the confirmed one-exact-full-payment rule. Payment itself does not deduct stock.
-- Required implementation scope: catalog item type/unit, Inventory receiving/reservation/Stock-Out, Batch units, mixed Order lines, Sales price labels/snapshots and Reports unit-aware quantities. Preserve the approved visual design and compact table controls.
-- UI/code changes for bouquet support are not implemented by this documentation update. Existing approved screens are a visual baseline and still require functional adaptation.
-- Next task: adapt the Flower Management catalog to distinguish Stem and Bouquet items, then update dependent modules before continuing Reports. Keep naming/navigation changes for separate review; no automatic module rename is implied.
-
-
-## Pickup Stock-Out timing — owner decision 2026-11-04
-
-This decision supersedes all earlier Ready for Pickup Stock-Out instructions.
-
-- Confirmed reserves the full order quantity without reducing Inventory On-Hand or Batch Remaining.
-- Ready for Pickup means prepared and awaiting collection. Keep the reservation active; do not create Stock-Out or deduct batch quantities.
-- When staff confirms the customer actually collected the order and marks the Pickup order Completed, Inventory performs Stock-Out using FIFO batch allocation. Reduce On-Hand and Batch Remaining and consume the reservation in the same transaction, exactly once.
-- Repeated completion requests must not deduct twice. Keep an order-linked movement and enforce transactional/idempotent fulfillment processing in the backend.
-- Delivery timing remains successful Delivered; payment confirmation alone never deducts stock.
-- Cancellation before actual pickup releases the reservation without a stock restoration because no pickup Stock-Out has occurred.
-- Documentation updated only for this decision. Existing Order/Inventory prototype code still needs its trigger, active reservation states, confirmation text and sample data changed from Ready for Pickup to actual collection/Completed. No application change/build/push is claimed here.
-
-
-## Payment policy — single full payment (2026-11-04)
-
-This owner decision supersedes all earlier partial/installment/multiple-payment requirements and UI descriptions below.
-
-- Each order accepts one payment for exactly its entire order total, including any delivery fee. Partial payments, installments, split payments and second collections are prohibited.
-- Record Payment lists only non-cancelled orders with no existing payment record and no recorded refund. A pending full payment also removes the order from the dropdown.
-- Amount is auto-filled/read-only. Validate exact equality again on record and confirmation; reject underpayment, overpayment and duplicate order payments. Future backend must enforce the same rule transactionally with an order-level uniqueness constraint.
-- Recording remains Pending verification; Pending is a transaction state, not paid status. After Admin verifies the whole payment, the order becomes Paid. Unpaid orders may exist awaiting payment; remove Partially Paid from order status options/samples.
-- Preserve Cash, Bank Transfer, E-wallet and required online references. Refunds retain their original payment/history, remain capped by the refundable confirmed amount and do not allow another collection in this prototype.
-- Payment timing relative to fulfillment is not newly decided by this rule; this change does not add an unapproved payment gate to Order/Delivery transitions.
-- Updated prototype logic prepared for `resources/js/supplier/sales-payments.js` and the partial sample in `resources/js/supplier/orders.js`. Isolated checks passed for exact totals, partial rejection, pending lock, duplicates and confirmation. Local build/browser verification remains pending.
-- Application repository write was blocked by GitHub integration HTTP 403; application changes have not been pushed. Apply the supplied local changes and build/push separately. Documentation commits are independent.
-- Current task: apply and verify the single-full-payment change, then proceed to Reports UI. Backend/database integration remains deferred.
-
-
-## Areas requiring decisions
-
-### Flowers and products
-
-**Confirmed — Flower Management (2026-11-02)**
-- Flower Code is automatically generated.
-- Flower Name, Category, and Description are required.
-- One Primary Flower Image may be attached; it is optional.
-- Status is Active or Inactive.
-- Search supports Flower Name and Flower Code; filters support Category and Status.
-- A flower with related records should be deactivated rather than permanently deleted.
-- Unit and Selling Price are not yet included in the approved Flower Management scope.
-
-**Still to decide**
-- What counts as a sellable product?
-- Are flowers sold by stem, bunch, bundle, arrangement, or another unit?
-- Are bouquets and non-flower accessories included?
-
-### Inventory and batches
-
-**Confirmed — Inventory Management (2026-11-02)**
-- Inventory is batch-based. Every Stock-In automatically creates its own Batch Record with a unique Batch Number.
-- Consolidated inventory is derived from batch quantities; there is no separate independent stock quantity.
-- Each flower has a configurable inventory unit. Unit conversions are supported, and Stem is the standard base unit for all inventory computation.
-- Stock-In accepts the configured unit and converts the quantity to Stems.
-- Each flower has a fixed minimum stock threshold configured in Flower Management. Low Stock alerts use that per-flower threshold.
-- FIFO is the default Stock-Out allocation method: consume the oldest available batch first.
-- Partial batch consumption is allowed; the remaining quantity stays in that batch until depleted. Depleted batch records remain for traceability.
-- Stock-Out automatically splits its quantity across batches when required by FIFO.
-- Authorized users may override FIFO and select another batch; the reason must be recorded in Remarks.
-- Stock-Out is blocked when available inventory is insufficient. Negative inventory is not allowed.
-- Stock-Out is manual, including for spoiled flowers; spoilage prediction does not automatically deduct stock.
-- Every Stock-In and Stock-Out has a Remarks field/column, and every movement is recorded in Inventory History.
-- Inventory History records date/time, flower, batch, movement type, quantity, Remarks, and the user who performed the transaction.
-- Stock-In records may be edited. For stock correction, the owner specified editing the Stock-In record and its Remarks; a separate reversal-transaction workflow is not included in the approved scope.
-
-**Deferred**
-- Stock Adjustment / Physical Inventory Counting is explicitly deferred and is not part of the current implementation scope.
-
-**Confirmed — Batch Management (2026-11-02)**
-- Every Stock-In creates one batch with an automatically generated unique Batch Number.
-- Batch records link to the originating Stock-In and flower. Date Received and Initial Quantity come from Stock-In; quantities are normalized to Stems.
-- Supplier / Source is not recorded because the business sources the flowers directly.
-- Harvest Date is required. Expected Freshness / Expiry Date is optional.
-- Remaining Quantity is controlled by Inventory Management Stock-Out allocations; Batch Management cannot directly change quantities.
-- Available, Partially Used, and Depleted statuses are derived from the relationship between Initial Quantity and Remaining Quantity.
-- Updated 2026-11-03: the user records spoilage through Inventory Stock-Out with required remarks. When that Stock-Out consumes the batch's remaining quantity, the backend transaction also sets the batch to Spoiled. Partial spoilage leaves its usable remainder. No separate Batch marking action or second deduction.
-- Batch Management supports details/history, Batch Number/Flower search, pagination, native sorting and metadata-only editing. The Flower/Status/Date filter row and separate spoilage-marking action were removed from the approved UI on 2026-11-03.
-- Depleted and spoiled batch records are retained for traceability and cannot be permanently deleted when inventory history exists.
-- Approaching freshness/expiry dates produce warnings only. Warnings do not automatically deduct stock or change batch status.
-- Spoilage Prediction does not automatically mark batches Spoiled or deduct inventory.
-
-**Confirmed — Spoilage Prediction (2026-11-02)**
-- Use Machine Learning (ML) to estimate spoilage risk for flower batches.
-- Model input is the daily spoiled quantity divided by daily opening quantity, pooled by flower and date.
-- Apply configured cumulative fraction thresholds of 10%, 25% and 50% for Medium, High and Critical.
-- Show spoilage-risk summaries/alerts on the Supplier/Admin Dashboard and provide a dedicated Spoilage Prediction page.
-- Provide warnings and recommendations only, including a recommendation to prioritize high-risk batches for Stock-Out.
-- Predictions must not automatically change batch status, deduct stock, alter FIFO allocation, or create Stock-Out transactions. Actual spoilage remains manual.
-- Active risk monitoring applies to batches with remaining usable inventory.
-- Record actual Spoilage Events linked to Flower and Batch, including Spoilage Date, Spoiled Quantity, and Spoilage Reason. Reconcile events into completed daily observations for forecasting.
-- See the [flower-level forecasting methodology](BUSINESS_LOGIC.md#flower-level-arima-forecasting) for training, live forecasting and held-out evaluation.
-- Historical risk-assessment snapshots and manual condition-observation scoring are excluded from the initial scope.
-
-### Client accounts
-
-**Confirmed — Client Management (2026-11-02)**
-- Supplier/Admin users manually create client accounts. Public/self-service client registration is not included in the initial scope.
-- Full Name, Email Address, Contact Number, and Address are required. Email Address must be unique per account.
-- Client ID is automatically generated; Registration Date is recorded automatically; Account Status is Active or Inactive.
-- No email verification is required for the initial account flow.
-- Admin assigns a temporary password. The client must change it on first login. Passwords must be securely hashed and never stored as plain text.
-- Inactive clients cannot place new orders. Existing orders and transaction history remain accessible after deactivation; reactivation restores eligibility to place new orders.
-- Client records with transaction history cannot be permanently deleted.
-- Client Management owns client information and account status. Order Management owns order creation, processing, and statuses.
-- Client profiles support Order History and Purchase Summary. Summary metrics are derived from Order Management records: total order count, total purchase amount, completed orders, and pending/ongoing orders.
-
-### Orders — confirmed Order Management (2026-11-02)
-
-- Orders may come from the Client Panel or be created manually by Supplier/Admin. Admin manually reviews and confirms orders.
-- Every order has a unique generated Order ID, registered Client, automatic Order Date, and at least one item. Each item requires a Flower and positive quantity.
-- Unit Price is sourced from Sales and Payment Management and snapshotted per order item; future price changes do not modify existing orders. Item subtotals and order total are calculated.
-- Delivery Address is required for Delivery; Order Notes are optional. Customer Pickup does not require a delivery address.
-- Order Status and Payment Status are independent. Order statuses are Pending, Confirmed, Processing, Ready for Delivery or Ready for Pickup, Out for Delivery (Delivery only), Completed, and Cancelled.
-- Payment statuses shown on orders are Unpaid, Paid, and Refunded. Sales and Payment Management owns payment recording and transactions; Order Management displays status and summary only.
-- Admin confirmation is manual. Check available-to-allocate stock before confirmation, accounting for quantities already reserved by other confirmed orders. Reject an order if the full quantity cannot be allocated; do not create a pending-stock queue or allow overselling.
-- Reserve inventory when an order becomes Confirmed. Reservation does not reduce physical on-hand stock and is not a Stock-Out.
-- Actual customer-order Stock-Out is recorded through Inventory Management at the fulfillment-specific trigger: Delivery orders are stocked out only when successfully marked Delivered; Customer Pickup orders are stocked out only when actual collection is confirmed and the order is marked Completed.
-- Apply FIFO/batch allocation at the actual Stock-Out and coordinate it with the reservation so the same quantity is never deducted twice.
-- Partial fulfillment is excluded from the initial scope.
-- Clients may edit/cancel Pending orders. Supplier/Admin may edit orders before Processing and may cancel later non-completed orders with a required reason. Completed orders cannot be cancelled.
-- Cancellation releases any active reservation. If Stock-Out has already occurred, inventory must be corrected/restored through Inventory Management before cancellation is finalized.
-- Preserve cancelled orders and status history, including timestamp and responsible user.
-- Support Delivery and Customer Pickup. Delivery Management owns delivery assignment and delivery-specific tracking; Pickup skips Out for Delivery.
-- No pending-stock queue is included. Reject an order when the available-to-allocate stock, after existing reservations, is insufficient for full fulfillment.
-
-### Sales and payments — confirmed Sales and Payment Management (2026-11-02)
-
-- Supplier/Admin manually sets each flower's selling price in Sales and Payment Management; Flower Management does not own selling prices.
-- A price change applies to new orders only. Existing order items retain their immutable unit-price snapshots.
-- Automatically create one unique Sales Record when an order reaches Completed. Link it to the Order ID and client; prevent duplicate sales records for one order.
-- Sales Records preserve the completed order's item quantities, price snapshots, subtotals, order total, and applicable fixed delivery fee.
-- Sales reporting counts completed orders and subtracts recorded refunds. Partial payments are not separate sales and must not be double-counted; cancelled orders are excluded.
-- Payment transactions are separate from Sales Records. Each transaction has a unique Payment ID, Order ID, automatically recorded date/time, payment method, amount paid, status, and applicable reference number.
-- Accepted payment methods are Cash, Bank Transfer, and E-wallet. Require a reference number for applicable online payments (Bank Transfer and E-wallet).
-- Admin manually verifies/confirms online payments and records/confirms cash payments.
-- Partial payments and multiple collections per order are prohibited; require one exact full payment. Track Unpaid, Paid, and Refunded, plus payment history and outstanding balance.
-- Admin records and approves refunds. Preserve the original payment and refund history.
-- Provide daily, weekly, monthly, and yearly sales summaries and PDF/Excel exports.
-- Order Management displays payment status and summary; Sales and Payment Management owns selling prices, Sales Records, payment transactions, and refunds.
-- No Sales and Payment Management UI, backend, database schema, payment gateway integration, or report generator has been implemented.
-
-### Spoilage
-- What does spoiled/at-risk mean for each flower type?
-- Is there an entered expiry/shelf-life date, condition score, or observation history?
-- See the [flower-level forecasting methodology](BUSINESS_LOGIC.md#flower-level-arima-forecasting) for training, live forecasting and held-out evaluation.
-- Decide the model implementation/runtime and calibrated numerical risk thresholds during technical design after dataset assessment.
-
-### Orders and sales — remaining decisions
-- What is the exact operational event for actual Stock-Out after inventory reservation?
-- What return and post-completion correction rules apply?
-
-### Delivery and payments
-- Detailed delivery personnel administration and future delivery enhancements remain to be assessed beyond the approved delivery workflow.
-- Detailed reconciliation/accounting treatment beyond the approved payment workflow remains for later technical design.
-
-Each rule must be confirmed and dated before implementation.
-
-### Delivery workflow — confirmed rules (2026-11-02)
-
-- Delivery applies only to orders whose fulfillment method is Delivery. Customer Pickup does not create a delivery record.
-- When a Delivery order reaches Ready for Delivery, create one linked delivery record with a unique Delivery ID and an address snapshot.
-- Admin manually assigns/reassigns active, authorized delivery personnel and schedules the delivery date/time. Preserve assignment and status history with timestamps and responsible users.
-- Dispatch is allowed only after the related order is Ready for Delivery.
-- Delivery statuses are Pending, Scheduled, Assigned, Out for Delivery, Delivered, Failed, Rescheduled, and Cancelled. These remain distinct from Order Status.
-- Delivered requires recipient name, delivery remarks, photo proof, and completion date/time. Coordinate successful delivery with Order Management to complete the order.
-- Failed requires a reason, remains in history, and does not automatically cancel the order. Admin handles rescheduling/reassignment. No fixed attempt cap is imposed initially; further attempts are subject to Admin decision.
-- Initial delivery tracking is status-based only; no GPS tracking or continuous location tracking.
-- Apply a fixed system-configured delivery fee to eligible Delivery orders; fee amount/configuration details are deferred to detailed design.
-- Clients can view delivery status and scheduled delivery information; do not expose delivery personnel's personal contact details.
-
-
-### Reports — confirmed rules (2026-11-02)
-
-- Reports are read-only and derive their information from the source records owned by each operational module.
-- Provide Sales, Payments, Inventory, Orders, Delivery, Clients, and Spoilage report categories.
-- Sales reporting follows the Sales and Payment Management rules: count completed orders less recorded refunds; do not count partial payments as separate sales; exclude cancelled orders.
-- Inventory reports must distinguish physical batch quantities from reserved quantities. Reservation is not Stock-Out.
-- Spoilage reports use actual recorded Spoilage Events; ML risk predictions alone are not actual spoilage.
-- Support Daily, Weekly, Monthly, Yearly, and Custom Date Range filters, suitable category filters/search, summary cards, charts, and detail tables.
-- Support PDF export, Excel export, and direct printing.
-- Only Supplier/Admin users may access Reports.
-- Reports must not create or modify orders, payments, inventory movements, deliveries, client records, or spoilage events.
-- Scheduled email delivery, custom report builder, automatic sharing, and predictive business analytics are excluded from the initial scope.
-
-
-### User and Access Management — confirmed role structure (2026-11-02)
-
-- Initial roles: Admin, Supplier/Staff, and Delivery Personnel.
-- Admin has full system access, including user administration and Reports.
-- Supplier/Staff access is limited to operational modules authorized by the system.
-- Delivery Personnel access is limited to delivery-work functions in Delivery Management.
-- Detailed role permission boundaries and account lifecycle rules remain subject to owner approval.
-
-
-### User account creation — confirmed rules (2026-11-02)
-
-- Only an Admin may create Supplier/Staff and Delivery Personnel accounts. There is no public/self-service registration for these roles.
-- Full Name, Email Address, Contact Number, and Role are required during account creation.
-- Generate a unique User ID automatically.
-- Enforce a unique Email Address across user accounts.
-- Admin assigns a temporary password when creating the account.
-- Require the account holder to change the temporary password on first login before accessing the system.
-- Passwords must be securely hashed and must never be stored in plain text.
-- New accounts have an Account Status of Active or Inactive.
-- Apply the fixed role permissions and account lifecycle rules approved in `REQUIREMENTS.md`. Account-creation email notifications are excluded from the initial scope.
-
-### User and Access Management — approved permissions and account lifecycle (2026-11-02)
-
-#### Fixed role permissions
-
-Permissions are fixed by the three initial system roles; individually configurable permission sets are excluded from the initial scope.
-
-| Module / Function | Admin | Supplier/Staff | Delivery Personnel |
-|---|---|---|---|
-| Dashboard | Full access | Operational dashboard | Delivery-focused dashboard |
-| Flower Management | Full access | View, Add, Edit, Deactivate | No access |
-| Inventory Management | Full access | View, Stock-In, Stock-Out | No access |
-| Batch Management | Full access | View and edit metadata | No access |
-| Spoilage Prediction | Full access | View predictions and recommendations | No access |
-| Client Management | Full access | View, Add, Edit, Activate/Deactivate | No access |
-| Order Management | Full access | View, Confirm, Update Status, Cancel | No access |
-| Delivery Management | Full access; manage and assign deliveries | Authorized operational access | Assigned deliveries only |
-| Sales and Payment Management | Full access | Manage sales and payment operations | No access |
-| Reports | Full access | No access | No access |
-| User and Access Management | Full access | No access | No access |
-| Audit Trail | Full access | No access | No access |
-
-- Delivery Personnel may update delivery status and submit required Proof of Delivery only for deliveries assigned to their account.
-- Delivery Personnel cannot modify orders, inventory, payments, delivery fees, or delivery assignments.
-- Supplier/Staff cannot access Reports, User and Access Management, or Audit Trail.
-- Enforce permissions on the server/backend, not only by hiding navigation items or UI controls.
-- Supplier/Staff permissions are role-defined and are not individually configurable in the initial scope.
-
-#### Account lifecycle rules
-
-- Users may change their own passwords.
-- Forgot-password/password-reset requests are handled by Admin. Admin issues a temporary password; the user must change it at next login.
-- Admin alone may deactivate, reactivate, or change the role of an account.
-- Admin alone may change a user's email address; the new address must remain unique.
-- Deactivate accounts instead of permanently deleting them. Preserve associated records and audit history.
-- Block login and invalidate active sessions when an account is deactivated.
-- Record account creation, deactivation, reactivation, role changes, and Admin password resets in Audit Trail.
-- Do not display or reveal passwords to Admin or other users; store only secure password hashes.
-- Prevent deactivation of the last active Admin account.
-- Account-creation email notifications are excluded from the initial scope.
-
-#### Implementation status
-
-These are approved requirements only. No User and Access Management UI, authentication implementation, backend authorization, session invalidation, or database schema has been implemented by this documentation update.
-
-
-
-## Audit Trail — finalized requirements (2026-11-02)
-
-### Purpose and access
-- Provide a centralized, chronological record of important operational, financial, administrative, and security-related system activities.
-- Admin only may view, search, filter, export, and print Audit Trail records.
-- Audit events are generated automatically by the system; ordinary users cannot manually create audit records.
-
-### Activity coverage
-Record important activities across these categories:
-- Authentication: successful login, failed login, logout, password change, and password reset.
-- Flower Management: flower created, updated, activated, and deactivated.
-- Inventory Management: Stock-In, Stock-Out, and inventory record edits.
-- Batch Management: batch created, metadata updated, and marked Spoiled.
-- Spoilage Prediction: prediction generated.
-- Client Management: client created, updated, activated, and deactivated.
-- Order Management: order created, confirmed, status changed, and cancelled.
-- Delivery Management: delivery created, assigned, reassigned, rescheduled, status changed, delivered/completed, and failed.
-- Sales and Payment Management: selling price changed, Sales Record created, payment recorded/confirmed, and refund recorded.
-- User and Access Management: account created, role changed, account deactivated/reactivated, and password reset.
-- Include failed attempts for security-sensitive actions, not only successful actions.
-- Ordinary page views and routine navigation are not included in the initial scope.
-
-### Audit record fields
-Each audit event should store, where applicable:
-- Unique, automatically generated Audit ID.
-- Server-side date and time.
-- User ID, user-name snapshot, and role snapshot for the actor, when an authenticated account exists.
-- Action and module/category.
-- Affected Record ID, when applicable.
-- Short description of the activity.
-- Relevant previous values and new values for changes.
-- Source IP address, when available.
-- Result: Success or Failed.
-- For unauthenticated events, retain available non-secret context even when no authenticated User ID exists.
-- Never record passwords, temporary passwords, password hashes, or other authentication secrets.
-
-### Audit log interface and retrieval
-- Display audit records in a table, newest first.
-- Provide search by User Name, User ID, Action, Module, and Record ID.
-- Provide date filters: Today, Yesterday, Last 7 Days, Last 30 Days, and Custom Date Range.
-- Provide filters by Module, User, Action, and Result (Success/Failed).
-- Support sorting and pagination.
-- Provide an activity detail view with the available actor, timestamp, action, module, affected record, description, previous/new values, IP address, and result.
-- Support PDF export, Excel export, and direct printing of the filtered audit results.
-
-### Integrity, retention, and security rules
-- Audit records are append-only in the application: no user, including Admin, may edit or permanently delete them through the application.
-- Corrections to business data create new audit events; they do not rewrite prior audit entries.
-- Preserve audit history when related user accounts or business records are deactivated or otherwise changed.
-- Use server-side date and time as the official event timestamp.
-- Record the responsible actor and result; for unauthenticated activity, record the available context without inventing an account identity.
-- Access is Admin only and must be enforced server-side.
-- Keep records indefinitely in the initial scope. No automatic deletion or archival is included.
-- Exclude real-time activity monitoring, email/SMS alerts, automatic suspicious-activity detection, advanced user-behavior analytics, and external log-storage integrations from the initial scope.
-
-### Essential unresolved technical detail
-- Define the actor-identification policy for events without an authenticated user (for example, failed login attempts): store no authenticated User ID and capture only safe, available context such as the submitted account identifier where appropriate, IP address when available, timestamp, and result. Never store submitted passwords or secrets.
-- The append-only requirement is an application rule. Implementation design must also consider restricted database permissions and protected backups so ordinary application operations cannot silently rewrite or erase audit history.
-
-### Implementation status
-These requirements are finalized and documented only. No Audit Trail UI, event-capture implementation, export/print functionality, backend, or database schema has been implemented.
-
-
-### Updated — spoilage workflow and Batch controls (2026-11-03)
-
-This owner-approved change supersedes the earlier separate manual Mark as Spoiled action in Batch Management.
-
-- The user records a Stock-Out with purpose Spoilage and required explanatory remarks in Inventory Management.
-- For partial spoilage, deduct only the spoiled quantity; retain the usable remainder and its quantity-derived batch status.
-- When a spoilage Stock-Out consumes a batch's entire remaining quantity, the backend transaction must also set that batch's status to Spoiled, without a second stock deduction.
-- A batch depleted by ordinary consumption remains Depleted; a passed freshness date or ML prediction does not mark it Spoiled.
-- Batch Management displays the resulting status and supports viewing/history and metadata editing. It has no separate Mark as Spoiled button.
-- Keep depleted/spoiled batches and their transaction history.
-- Batch listing uses search, Show Entries, native column sorting and pagination. Flower/status/received-date filter controls were removed from the approved UI.
-- These cross-module status updates are the agreed backend behavior; current separate sample-data prototypes do not implement shared persistence.
+The current application uses these business-facing states as applicable to the fulfillment method:
+
+- Pending
+- Confirmed
+- Processing
+- Ready for Pickup (Customer Pickup)
+- Ready for Delivery (Delivery)
+- Out for Delivery (Delivery)
+- Delivered (Delivery)
+- Completed
+- Cancelled
+
+Delivery records have their own delivery statuses and history. Do not treat a Delivery status as interchangeable with the linked Order status.
+
+### 3.3 Approved customer-order stock-out trigger
+
+This owner-approved rule supersedes earlier instructions that deducted stock at confirmation or when an order became Ready.
+
+**Customer Pickup**
+1. Confirmed reserves stock; it does not deduct physical stock.
+2. Processing and Ready for Pickup mean the order is being prepared or is waiting for the customer.
+3. Staff must confirm that the customer has actually collected the order.
+4. Only then may the pickup order be marked Completed and its reservation fulfilled.
+5. The stock-out, reservation consumption, order completion, and one sales record must be coordinated transactionally and idempotently.
+
+**Delivery**
+1. Confirmation reserves stock; it does not deduct physical stock.
+2. Ready for Delivery, assignment, dispatch, and Out for Delivery do not deduct stock.
+3. A successful Delivered action fulfills the reservation and records the stock-out using FIFO.
+4. The linked order is completed when the required full payment is confirmed.
+5. Failed delivery does not consume the reservation or stock. The delivery can be handled by Admin for rescheduling/reassignment.
+
+**For both methods**
+- Payment confirmation alone must never deduct stock.
+- A repeated completion/delivery request must not deduct stock twice.
+- Stock-out must consume the active reservation and write the inventory ledger movement in the same transaction.
+- An order-linked sales record must be created at most once for the completed order.
+
+<badge color="warning">Application discrepancy to fix</badge>
+
+The approved Pickup rule above is **not fully enforced by the current application code on `main`**. In `OrderService::completePaidOrder()`, a paid pickup is currently eligible for completion while its status is Confirmed, Processing, or Ready for Pickup. The method is called after pickup status transitions and after payment confirmation. As a result, confirming payment before actual collection can issue reserved stock and complete the order too early.
+
+Do not change the approved rule to match this behavior. The application needs a code fix and regression tests covering payment before collection, actual pickup completion, and duplicate completion. Until that is fixed, treat early paid-pickup stock-out as a known application defect.
+
+## 4. Sales, payments, and refunds
+
+### 4.1 Prices and sales records
+
+- Supplier/Admin manages each catalog item's selling price in Sales and Payments.
+- A price change applies to new orders only. Existing order lines keep their saved unit-price snapshots.
+- One sales record is created for a completed order. It preserves the client/order identity, item snapshots, subtotal, fee, total, and completion time.
+- A unique order relationship prevents more than one sales record for the same order.
+- Sales reporting should derive sales from completed orders/sales records and account separately for recorded refunds. Cancelled orders are excluded.
+
+### 4.2 One exact full payment per order
+
+This owner-approved rule remains current and is enforced by the application:
+
+- Each order accepts exactly one payment record.
+- The payment amount must equal the entire order total, including the applicable delivery fee.
+- Partial payments, installments, split payments, underpayments, overpayments, and second payments are prohibited.
+- The amount is validated against the order total on the server; the client cannot supply its own authoritative total.
+- A payment is initially Pending and remains unverified until an authorized Admin confirms the actual receipt/transfer/cash collection.
+- Payment confirmation requires the payment amount to equal the full order total and the payment to be eligible for confirmation.
+- Current payment methods are Cash, GCash, and Bank Transfer. Cash does not require a transfer reference; GCash and Bank Transfer require a reference.
+- A Pending payment record blocks another payment and prevents editing the order.
+- Payment status is separate from order fulfillment status.
+
+**Status mapping in the application:**
+
+| Payment record status | Order/client-facing payment label |
+|---|---|
+| No payment record or Pending | Unpaid |
+| Confirmed | Paid |
+| Refunded | Refunded |
+
+The payment database status is not the same thing as the business-facing order payment label.
+
+### 4.3 Refunds
+
+- Only an Admin may record a refund.
+- A refund must refer to a previously confirmed payment.
+- Refunds are recorded as separate ledger rows. The original payment record and history are retained.
+- A refund cannot exceed the remaining refundable amount.
+- Multiple refund entries may be recorded against the one original payment, provided their cumulative amount does not exceed the original payment.
+- The payment record is marked Refunded when a refund is recorded, including when the refund is partial. The refund ledger is the source for the actual cumulative amount refunded.
+- A full refund before stock has been issued cancels the order and releases its active reservation.
+- Refunds do not create a second payment or allow another collection for the same order.
+
+**Approved stock-restoration rule:** if a refund/cancellation occurs after customer-order stock has already been issued, the corresponding quantity must be restored to inventory through a traceable inventory transaction, not by deleting or rewriting the original stock-out. The current `SalesPaymentService::refund()` only auto-cancels/releases stock when the refund is full and the order has not been stocked out; it does not automatically create a restock movement for an already-issued order. This post-fulfillment refund/restock path remains an application gap and must be implemented/verified before it is described as automated.
+
+## 5. Delivery and delivery fees
+
+### 5.1 Delivery workflow
+
+- Only Delivery orders receive a linked delivery record. Customer Pickup does not create one.
+- A delivery record is created when the order reaches Ready for Delivery.
+- Admin assigns/reassigns an authorized active delivery user and may schedule the delivery.
+- Dispatch is permitted only from an eligible assigned/scheduled state and when the linked order is Ready for Delivery.
+- Delivery personnel may act only on deliveries assigned to their account.
+- Dispatch moves the delivery/order into the Out for Delivery workflow.
+- Successful delivery requires recipient details, remarks, and proof of delivery according to the delivery action validation.
+- Successful Delivered performs the reserved stock fulfillment and records delivery completion. The linked order is then Completed when full payment is confirmed.
+- Failed delivery requires a reason and remains in delivery history. It does not automatically cancel the order or release its reservation.
+- Delivery tracking is status-based; GPS/live location tracking is not part of the current workflow.
+- Client-facing delivery information must not expose delivery personnel's private contact details.
+
+### 5.2 Delivery fee configuration
+
+- The delivery fee is now stored in the database in the singleton `delivery_fee_settings` row, not merely deferred as an environment-only setting.
+- The migration imports the legacy `ORDER_DELIVERY_FEE` value into that setting when the table is created.
+- Admin-managed fee updates are audited and apply to new orders.
+- Each order stores the fee used when it was created, preserving its commercial snapshot if the configured fee changes later.
+- Customer Pickup has no delivery fee.
+- New Delivery orders are unavailable until a fee has been configured.
+- Do not calculate old order totals using the current fee setting; use the order's saved fee/total.
+
+## 6. Spoilage and forecasting
+
+### 6.1 Actual spoilage is an inventory transaction
+
+- Actual spoilage is recorded manually through Inventory Stock-Out with reason Spoilage and explanatory remarks.
+- Spoilage is a physical stock movement and is recorded in the inventory movement ledger against the affected batch.
+- A partial spoilage Stock-Out reduces only the spoiled quantity; the remaining usable quantity stays in the batch.
+- If the spoilage Stock-Out consumes the batch's entire remaining quantity, the batch is marked Spoiled in that transaction.
+- A normal customer-order fulfillment or Other use movement is not an actual spoilage event.
+- The application does not use a separate `spoilage_events` table as its source of truth. Actual spoilage is represented by Stock-Out movements with reason metadata; daily observations reconcile those movements.
+- Predictions are advisory only. They do not automatically deduct stock, mark a batch Spoiled, change FIFO, or create spoilage movements.
+
+### 6.2 Daily observations and catch-up
+
+- Batch daily observations are derived from the inventory movement ledger, not manually invented from a harvest/expiry date.
+- Stock-In creates a same-day draft for the batch in the configured observation timezone (Asia/Manila).
+- Subsequent inventory movements rebuild the affected draft from the ledger within the inventory transaction.
+- Customer-order fulfillment is treated as a stock release, not as spoilage. Only movements whose reason is Spoilage contribute to the spoiled quantity.
+- A completed observation records opening quantity, spoiled quantity, released quantity, and closing quantity. Only complete, eligible, unexcluded historical days are used for model training/forecasting.
+- Today remains a draft. Successful eligible Admin/Supplier login and logout events trigger catch-up verification for missing completed days, including zero-movement days.
+- Failed/inactive accounts, temporary-password accounts, Clients, and Delivery users do not trigger catch-up.
+- There is no periodic/date-based observation scheduler in the approved workflow. If no eligible login/logout occurs, catch-up waits.
+- Late inventory changes invalidate affected derived observations and rewind the closing checkpoint so the affected days can be verified again. A revision protects against advancing past a concurrent invalidation.
+- Catch-up processes a bounded number of pending dates per event (default seven); failures remain pending and must not block authentication.
+- See [Daily Observations](DAILY_OBSERVATIONS.md) for operational collection and reconciliation details.
+
+### 6.3 Flower-level ARIMA training and evaluation
+
+Batch daily observations remain the underlying records. For modeling, the application pools eligible batch observations by flower and calendar date:
+
+`daily spoilage rate = SUM(spoiled_quantity) / SUM(opening_quantity)`
+
+- Only complete, unexcluded observations before the Philippine forecast date are eligible.
+- Opening quantity must be positive and spoiled quantity must be between zero and opening quantity.
+- Verified zero-spoilage days count. Missing calendar dates remain missing; they are not filled with zero.
+- Training uses chronological 70/10/20 Training/Validation/Test partitions, with at least 30 Training days and nonempty Validation and Test sets (minimum 43 continuous observations).
+- ADF is evaluated on Training data. Candidate ARIMA orders are selected using Validation RMSE, with MAE, AIC, and BIC as tie-breakers. Test data is held out for evaluation and is not used for model selection.
+- The selected order and training metadata are saved in the flower's nullable `spoilage_model` JSON. Production refits the saved order against eligible available history; it does not rerun the candidate search for every forecast.
+- If ARIMA is unavailable because the saved order is unusable, history is short/gapped, or fitting fails, the application uses the same flower's weighted historical spoiled/opening rate when available.
+- Empty eligible history yields InsufficientData without a risk label.
+- Forecast output is advisory and must not be presented as a guarantee of actual losses.
+
+### 6.4 Forecast views and risk interpretation
+
+- The production prediction path is generated for a year of daily rates and can be presented in Daily, Weekly, Monthly, and Yearly views.
+- The batch risk label remains based on the cumulative seven-day exposure, not the full annual horizon.
+- Daily rates are accumulated as a cumulative loss fraction; for each daily rate (r), the cumulative fraction is (F = F + (1-F)r).
+- The cumulative fraction is applied to the batch's current remaining quantity to estimate predicted quantity. This is a risk estimate, not an automatic inventory adjustment.
+- Risk thresholds are: Low below 10%; Medium from 10% to below 25%; High from 25% to below 50%; Critical at 50% or above.
+- Yearly output is a long-range extrapolation of daily rates, not a validated seasonal-demand model. It must not be described as an annual prediction of the current stock quantity.
+- Predictions for batches of the same flower may share the same flower-level rate path while predicted quantities differ according to each batch's remaining stock.
+
+## 7. Client accounts and access
+
+- Client login identity and account state are stored in `users`; client-specific contact details are stored in `clients`.
+- Inactive clients cannot submit new orders. Existing order and transaction history is retained.
+- Supplier/Admin staff manage client profiles and account status.
+- The application supports Client-facing catalog, cart/checkout, order submission, order history/tracking, payment history, and profile workflows. Do not describe the Client storefront as merely deferred or as having no backend.
+- Admin, Supplier, Client, and Delivery roles have distinct authorization boundaries. Enforce access on the server, not only by hiding navigation or buttons.
+- Temporary-password and inactive-account rules are enforced by account/authentication workflows. Never store or expose plain-text passwords.
+- Audit records retain historical actor display details when user relationships are later unavailable.
+
+## 8. Audit trail
+
+- Audit events are generated by application operations for relevant business, financial, administrative, and security actions.
+- Audit records are append-only through normal application workflows; corrections create new events rather than rewriting prior events.
+- Each event records the actor snapshot where available, module, action, result, description, affected record details, request context, and sanitized before/after values where appropriate.
+- Never store passwords, password hashes, tokens, cookies, or raw request bodies in audit snapshots.
+- Audit events are stored in `audit_events`; this is not a separate manually maintained activity log.
+- Access is restricted by server-side authorization. Current code should be treated as the authority for the exact per-role access matrix; do not reuse older prototype permission tables without rechecking routes and policies.
+
+## 9. Reports and business summaries
+
+- Reports are read-only projections of operational source records. A report must not create or modify orders, payments, inventory movements, deliveries, client records, or spoilage transactions.
+- The application contains a Report service/controller and report workflows; do not describe the reporting backend as absent.
+- Distinguish physical On-Hand, active reservations, and available-to-allocate quantities.
+- Sales, payment, and refund figures must distinguish completed sales from payments received and refunds recorded. Do not count a payment as a second sale.
+- Actual spoilage reports must use recorded Spoilage movements/derived observations. ML risk estimates are not actual spoilage.
+- Presentation/report periods may include Daily, Weekly, Monthly, and Yearly views where supported by the relevant report; these views do not change the seven-day basis of the spoilage risk label.
+
+## 10. Implementation and reconciliation notes
+
+This document describes business rules, not a substitute for source code, migrations, automated tests, or browser acceptance. The following known mismatches must be resolved in the application before claiming full conformance:
+
+1. **Pickup completion trigger:** `OrderService::completePaidOrder()` currently allows payment-confirmed pickup orders to complete from Confirmed, Processing, or Ready for Pickup. Fix it so stock-out happens only after actual collection is explicitly confirmed, then add regression tests.
+2. **Post-fulfillment refund/restock:** a full refund after stock-out does not automatically create a compensating inventory movement. Implement a traceable restock/return decision and test partial/full refund scenarios without rewriting original ledger history.
+3. **Legacy observation metadata:** `BatchObservationService` still compares legacy `harvest` metadata keys in movement snapshots even though the current batch/observation schema no longer has harvest-date columns. Confirm whether this is harmless backward-compatibility code or remove it with appropriate regression coverage.
+
+When these issues are fixed, update this document and the related module/requirements docs from the verified application behavior. Do not mark a known gap as implemented merely because the intended rule is written here.
