@@ -38,6 +38,7 @@ The documentation has been reconciled against the current application repository
 5. [UI/UX Designer Subagent](docs/UI_UX_DESIGNER_SUBAGENT.md) — reusable design-review instructions.
 6. [Database Engineer Subagent](docs/DATABASE_ENGINEER_SUBAGENT.md) — database design and integrity guidance.
 7. [Backend Engineer Subagent](docs/BACKEND_ENGINEER_SUBAGENT.md) — Laravel backend implementation guidance.
+8. [Flower Image Catalog Import](docs/FLOWER_IMAGE_CATALOG_IMPORT.md) — dataset format, matching/creation rules, import commands, and verification.
 
 ## Important approved business rules
 
