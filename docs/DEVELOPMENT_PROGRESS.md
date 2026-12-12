@@ -1392,3 +1392,14 @@ Check/build, commit and push the locally working Supplier authentication checkpo
 - Essential technical detail for implementation: define safe actor identification for unauthenticated events and protect append-only integrity with restricted database permissions and protected backups.
 - No Audit Trail UI, event capture, export/print functionality, backend, or database schema was implemented.
 - Supplier/Admin requirements planning is complete pending final overall review and user confirmation; do not begin UI/code implementation until the user confirms.
+
+
+### 2026-12-12 — Flower image catalog import prepared
+
+- Prepared an Artisan importer for the adjusted 694-image catalog on application branch `feature/import-flower-image-catalog`.
+- Import matching uses normalized product name plus category. Unique matches receive the catalog image; missing products are created as Active `Bouquet` records with minimum stock 1 and generated descriptions/codes.
+- Ambiguous matches are skipped for review. Existing product type, minimum stock, description, status, price, and inventory are preserved for matches; no price or stock is fabricated for new records.
+- Added Chrysanthemums and Hydrangeas to Supplier category options and server-side create/update validation.
+- The Supplier table and Client catalog/detail already render the existing public `image_path`; import stores images under `storage/app/public/flowers/catalog`.
+- Added `FLOWER_IMAGE_CATALOG_IMPORT.md` with archive counts, commands, matching rules, and verification steps.
+- Not yet locally run against the owner's database; dry-run, actual import, UI verification, application tests/build, and GitHub PR review remain pending.
