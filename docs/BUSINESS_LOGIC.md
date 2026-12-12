@@ -39,10 +39,11 @@ The current `flowers.product_type` column supports `Stem` and `Bouquet`. The cur
 
 ### 2.2 Reservations versus physical stock
 
-- A confirmed order reserves the requested quantity against each affected product.
+- The current application creates reservations when an order is placed, while the new order is still Pending. Reservation creation is part of the order-submission transaction.
 - A reservation reduces the quantity available for other orders, but it does not reduce physical On-Hand or batch remaining quantities.
 - Available-to-allocate stock is usable physical stock less active reservations.
 - Reject an order when its full quantity cannot be reserved. Do not oversell or create a pending-stock queue.
+- Admin confirmation advances the order workflow; it does not create the initial reservation.
 - Ready for Pickup, Ready for Delivery, and Out for Delivery are preparation/fulfillment states, not independent inventory deductions.
 - A reservation is consumed when the corresponding order stock-out is actually fulfilled, or released when the order is cancelled before stock-out.
 
@@ -88,8 +89,9 @@ The current `flowers.product_type` column supports `Stem` and `Bouquet`. The cur
 - Each item line snapshots the catalog code/name, product type, base unit, quantity, unit price, and subtotal.
 - Delivery requires an address; Customer Pickup does not.
 - The order total is the item subtotal plus the applicable fee.
-- A new order starts Pending. Admin confirmation checks available-to-allocate stock and creates the reservations.
-- Order edits are limited to Pending or Confirmed orders that do not yet have a payment record. Item changes rebalance reservations atomically.
+- A new order starts Pending. The current order-submission workflow checks available-to-allocate stock and creates its reservations in the same transaction as order creation.
+- Admin confirmation changes the order's workflow status; it does not create the initial reservation.
+- Order edits are limited to Pending or Confirmed orders that do not yet have a payment record. Item changes rebalance existing reservations atomically.
 - A confirmed order cannot be edited after a payment record exists.
 - Cancellation requires a reason and releases any active reservations. Cancelled orders and their histories are retained.
 - Completed orders cannot be cancelled through ordinary Order Management.
