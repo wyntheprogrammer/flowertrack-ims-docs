@@ -1,86 +1,108 @@
 # Workflows
 
-## Live daily observations and user-activity catch-up - approved checkpoint, 2026-11-17
+**Current application workflows — 2026-12-12**
 
-Steps 2 and 3 use live daily drafts and user-activity catch-up. Stock-In inserts one draft per batch and Philippine date; spoilage, actual pickup/delivery completion and other inventory movements rebuild that same day's values from the ledger inside the inventory transaction. Successful eligible Admin/Supplier login and logout verify missing completed days, including zero-movement days. Today stays a draft. There is no periodic/date-based scheduler; without eligible login/logout, catch-up waits.
+These flows describe the implemented Laravel workflows and the approved business rules. Where a known implementation gap exists, it is identified rather than silently treated as intended behavior. For full business rules, see [BUSINESS_LOGIC.md](BUSINESS_LOGIC.md); for tables, see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
-Late changes invalidate derived history and rewind the checkpoint; a revision prevents advancing past a concurrent invalidation. Login/logout share the lock, process at most seven pending dates per event by default, and leave failures pending without blocking authentication. Failed, inactive, temporary-password, Client and Delivery accounts do not trigger catch-up. Existing business and prediction-eligibility rules are preserved. The prior Windows task is disabled and its installer/runner scripts are removed. See [Daily Observations](DAILY_OBSERVATIONS.md) for setup and review.
+## 1. Roles and entry points
 
-**Approved checkpoint:** [`bb8d9bb`](https://github.com/wyntheprogrammer/flowertrack-ims/commit/bb8d9bbbc989e8069587e78fefc364286c4fe468) is published on application main after Wyn's review/approval. Agent-run full regression: **137 passed / 1,760 assertions**; activity observation suite: **28 passed / 239 assertions**. No periodic observation scheduler remains; the prior local Windows task is disabled. This section supersedes older collector-only and timer-based descriptions below.
+- Public visitors browse the storefront under `/shop` and may use permitted catalog/cart/sign-in pages.
+- Authenticated Clients use their own order, tracking, payment-history, and profile routes.
+- Admin and Supplier users enter the operational panel under `/supplier`.
+- Delivery users enter `/delivery`; their data is limited to assigned deliveries.
+- Laravel middleware enforces authentication, active-account state, required password changes, current session, and role restrictions.
 
-**Last updated:** 2026-11-03
+## 2. Catalog and pricing
 
-**Status:** The Inventory-owned spoilage workflow below is confirmed as of 2026-11-03. Other sections retain their previously documented topic/proposal status.
+1. Admin/Supplier creates or updates a catalog item as a Stem or finished Bouquet.
+2. The item retains its product details, image, active state, and minimum-stock configuration.
+3. Sales pricing is managed through the pricing workflow.
+4. The storefront reads active catalog data and displays product details and prices.
+5. Existing orders retain their item and price snapshots; later catalog price edits do not rewrite prior order totals.
 
+## 3. Stock-In and batch creation
 
+1. Authorized staff opens Inventory Management and records a stock receipt.
+2. The server validates the flower/item, quantity, receiving unit, conversion factor, storage condition, and request identity.
+3. The receipt transaction creates the batch and inventory operation/movement records.
+4. The batch stores its receiving-unit and conversion snapshots; the normalized quantity is expressed in that item's base unit.
+5. Inventory totals are derived from batch balances and the movement/reservation records. The application does not maintain an unrelated browser-owned stock total.
 
-## Pickup Stock-Out timing — owner decision 2026-11-04
+## 4. Order placement and reservation
 
-This decision supersedes all earlier Ready for Pickup Stock-Out instructions.
+1. A Client submits checkout, or authorized operational staff creates an order.
+2. Laravel validates the client, item availability, quantities, fulfillment method, and request key.
+3. The server calculates the authoritative item totals and configured delivery fee.
+4. The order and item snapshots are saved.
+5. Inventory reservations are created in the same database transaction.
+6. Physical batch quantities remain unchanged at this stage. Available stock is on-hand less active reservations.
+7. Repeated matching requests are safely replayed; a reused request key with different content is rejected.
 
-- Confirmed reserves the full order quantity without reducing Inventory On-Hand or Batch Remaining.
-- Ready for Pickup means prepared and awaiting collection. Keep the reservation active; do not create Stock-Out or deduct batch quantities.
-- When staff confirms the customer actually collected the order and marks the Pickup order Completed, Inventory performs Stock-Out using FIFO batch allocation. Reduce On-Hand and Batch Remaining and consume the reservation in the same transaction, exactly once.
-- Repeated completion requests must not deduct twice. Keep an order-linked movement and enforce transactional/idempotent fulfillment processing in the backend.
-- Delivery timing remains successful Delivered; payment confirmation alone never deducts stock.
-- Cancellation before actual pickup releases the reservation without a stock restoration because no pickup Stock-Out has occurred.
-- Documentation updated only for this decision. Existing Order/Inventory prototype code still needs its trigger, active reservation states, confirmation text and sample data changed from Ready for Pickup to actual collection/Completed. No application change/build/push is claimed here.
+## 5. Payment recording and confirmation
 
+1. Staff records one payment for the order's exact full total.
+2. Cash, GCash, and Bank Transfer are supported; non-cash methods require a payment reference.
+3. The payment is saved as Pending. Recording payment does not create a sale or issue stock.
+4. An authorized user confirms the payment after verification; the payment becomes Confirmed.
+5. The system rejects partial, excessive, duplicate, or additional payments.
+6. Payment confirmation is a financial event, not proof that a pickup customer collected goods or a delivery reached its destination.
 
-## Payment policy — single full payment (2026-11-04)
+## 6. Pickup fulfillment
 
-This owner decision supersedes all earlier partial/installment/multiple-payment requirements and UI descriptions below.
+**Approved rule:** Stock is issued only after staff confirms that the customer actually collected the order.
 
-- Each order accepts one payment for exactly its entire order total, including any delivery fee. Partial payments, installments, split payments and second collections are prohibited.
-- Record Payment lists only non-cancelled orders with no existing payment record and no recorded refund. A pending full payment also removes the order from the dropdown.
-- Amount is auto-filled/read-only. Validate exact equality again on record and confirmation; reject underpayment, overpayment and duplicate order payments. Future backend must enforce the same rule transactionally with an order-level uniqueness constraint.
-- Recording remains Pending verification; Pending is a transaction state, not paid status. After Admin verifies the whole payment, the order becomes Paid. Unpaid orders may exist awaiting payment; remove Partially Paid from order status options/samples.
-- Preserve Cash, Bank Transfer, E-wallet and required online references. Refunds retain their original payment/history, remain capped by the refundable confirmed amount and do not allow another collection in this prototype.
-- Payment timing relative to fulfillment is not newly decided by this rule; this change does not add an unapproved payment gate to Order/Delivery transitions.
-- Updated prototype logic prepared for `resources/js/supplier/sales-payments.js` and the partial sample in `resources/js/supplier/orders.js`. Isolated checks passed for exact totals, partial rejection, pending lock, duplicates and confirmation. Local build/browser verification remains pending.
-- Application repository write was blocked by GitHub integration HTTP 403; application changes have not been pushed. Apply the supplied local changes and build/push separately. Documentation commits are independent.
-- Current task: apply and verify the single-full-payment change, then proceed to Reports UI. Backend/database integration remains deferred.
+1. The order remains reserved while being prepared and while Ready for Pickup.
+2. At actual customer collection, staff confirms pickup completion.
+3. The fulfillment transaction consumes the reservation and issues the required Stem/Bouquet quantities using FIFO allocation.
+4. A sale record and order completion timestamp are recorded.
+5. Repeated completion must not issue stock twice.
 
+**Known implementation gap:** The current pickup completion path can be reached after payment confirmation without a separate explicit actual-collection signal. Treat this as a defect to fix and test, not as a change to the approved rule.
 
-## Supplier/Admin workflows to map
+## 7. Delivery fulfillment
 
-1. Dashboard review.
-2. Flower/product creation and maintenance.
-3. Stock receiving and inventory movement.
-4. Batch creation and batch monitoring.
-5. Spoilage risk review and action.
-6. Client record management.
-7. Order review and processing.
-8. Delivery preparation and tracking.
-9. Sales and payment handling.
-10. Report generation.
-11. User account and permission administration.
-12. Audit activity review.
+1. A ready delivery order receives a delivery record.
+2. Authorized staff assigns Delivery Personnel.
+3. Delivery Personnel views only assigned deliveries and performs permitted dispatch/delivery actions.
+4. Delivery proof is stored through Laravel's filesystem and accessed through an authorized route.
+5. On successful delivery, the completion transaction consumes the reservation, issues stock, records the sale, completes the delivery, and updates the linked order.
+6. Dispatch or an in-progress status does not deduct stock; successful delivery does.
 
-## Client workflows to map
+## 8. Cancellation and refunds
 
-1. Visit client dashboard.
-2. Browse flower catalog.
-3. View product details.
-4. Add items to shopping cart.
-5. Review cart and proceed to checkout.
-6. Submit order.
-7. View order status and tracking.
-8. View payment records.
-9. Manage profile.
+- Cancellation before fulfillment releases the reservation; it does not create a compensating stock-in because stock was never issued.
+- A full refund before stock-out can close/cancel an order and release its available reservation according to the service rules.
+- Refund entries are stored separately against the original confirmed payment and are capped by the remaining refundable balance.
+- Original payment, sale, and stock movement history must remain intact.
+- **Known gap:** a refund after stock has been issued does not automatically restore inventory through a compensating return movement in every case. This needs a dedicated traceable return/restock workflow.
 
-The checkout and order submission steps are candidate flow details inferred from the online-shop requirement; exact behavior, payment rules, and guest/account requirements remain to be confirmed.
+## 9. Daily observations and spoilage prediction
 
+1. Stock-In creates a daily draft observation for the batch and Philippine date.
+2. Relevant inventory movements rebuild that day's observation from the inventory ledger within the movement transaction.
+3. Eligible successful Admin/Supplier login and logout activity triggers catch-up of missing completed Philippine dates, including dates with no movement. Today remains a draft.
+4. Catch-up processes a bounded number of pending dates per event; failures remain pending and do not block authentication.
+5. No periodic/date-based scheduler is configured. If no eligible login/logout occurs, catch-up waits.
+6. Spoilage prediction reads completed, eligible observation history. PHP prepares a consistent input snapshot and invokes Python through Symfony Process using JSON.
+7. Training results and forecast outputs are validated before being persisted. Input/model fingerprints prevent stale saved forecasts from being treated as current.
+8. Saved daily forecast paths are presented through Daily, Weekly, Monthly, and Yearly views.
+9. Dashboard current High/Critical alerts include only eligible current predictions; stale, missing, unsupported, invalid, and insufficient-data predictions are not counted as low risk.
 
-### Updated — spoilage workflow and Batch controls (2026-11-03)
+## 10. Reports and audit
 
-This owner-approved change supersedes the earlier separate manual Mark as Spoiled action in Batch Management.
+- Reports are Admin-only read operations over persisted orders, sales, payments, refunds, clients, and inventory data. They calculate summaries and do not create operational records.
+- Audit middleware/services record relevant application activity using allowlisted snapshots. Credentials and authentication secrets are excluded.
+- Audit Trail viewing is Admin-only.
 
-- The user records a Stock-Out with purpose Spoilage and required explanatory remarks in Inventory Management.
-- For partial spoilage, deduct only the spoiled quantity; retain the usable remainder and its quantity-derived batch status.
-- When a spoilage Stock-Out consumes a batch's entire remaining quantity, the backend transaction must also set that batch's status to Spoiled, without a second stock deduction.
-- A batch depleted by ordinary consumption remains Depleted; a passed freshness date or ML prediction does not mark it Spoiled.
-- Batch Management displays the resulting status and supports viewing/history and metadata editing. It has no separate Mark as Spoiled button.
-- Keep depleted/spoiled batches and their transaction history.
-- Batch listing uses search, Show Entries, native column sorting and pagination. Flower/status/received-date filter controls were removed from the approved UI.
-- These cross-module status updates are the agreed backend behavior; current separate sample-data prototypes do not implement shared persistence.
+## 11. Important workflow invariants
+
+- Reservations are not physical stock deductions.
+- Customer stock is issued only on actual pickup collection or successful delivery.
+- Payment confirmation alone never proves fulfillment.
+- Each order has one exact full payment record.
+- Stock issue and financial history must be traceable and idempotent.
+- Bouquet sales issue Bouquet units only; they do not deduct component stems.
+- Refunds do not erase original payment, sale, or inventory history.
+- Reports read operational records; they do not replace them.
+- Python forecasting does not own database persistence.
+
