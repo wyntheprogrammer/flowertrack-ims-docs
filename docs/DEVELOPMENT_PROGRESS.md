@@ -12,6 +12,12 @@
 - Application runtime baseline: Laravel 13, PHP constraint `^8.3`, Laravel framework constraint `^13.17`. The owner-confirmed local environment previously reported PHP 8.3.36 and MariaDB 10.11.16 under XAMPP; local versions are not a guarantee of deployment versions.
 - The application source was reviewed on GitHub `main`; this documentation update does not claim that the application test suite, production build, or browser acceptance was run on the owner's machine.
 
+### Documentation structure
+
+- `SETUP_GUIDE.md` is the single guide for installing and configuring the complete application on a new Windows device.
+- Per-module backend setup guides have been retired because they duplicated installation commands and contained checkpoint-specific file-copy instructions that can become stale.
+- Module-specific responsibilities and approved behavior remain in `MODULES.md`, `BUSINESS_LOGIC.md`, and `SYSTEM_ARCHITECTURE.md`; development evidence remains in this progress history. Application source files and executable tests belong in the application repository.
+
 ### Implemented application areas
 
 | Area | Current implementation checkpoint |
@@ -298,7 +304,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 - Owner confirmed Dashboard working against the actual MySQL database and requested proceeding. Initial optimize:clear failure was a refused connection on 127.0.0.1:3306 during database-cache clearing; owner subsequently reported working. Do not attribute that environment connectivity error to failed Dashboard tests.
 - Owner supplied dedicated Dashboard results: **9 passed / 130 assertions**. Production Vite build succeeded in 4.68 seconds, with previously known unresolved runtime image references and large-chunk warnings. These warnings were not fixed.
 - Owner supplied final full regression output: **98 passed / 1,377 assertions**, duration 14.18 seconds. This includes Audit, Dashboard and all existing suites; results were run by owner, not assistant-local PHP.
-- Dashboard implementation and definitions are documented in [historical setup notes](DASHBOARD_BACKEND_SETUP.md); current source code is in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main): real business tables, separate inventory units, available-based low-stock count, Pending-only orders, completed net sales, gross item ranking from snapshots, privacy-safe business activity and role-aware shell.
+- Historical Dashboard implementation notes are retained in dated project history; current source code is in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main): real business tables, separate inventory units, available-based low-stock count, Pending-only orders, completed net sales, gross item ranking from snapshots, privacy-safe business activity and role-aware shell.
 - Application commit/push is **pending**; latest confirmed app checkpoint remains `0ed6c7f` (Audit). Do not fabricate a Dashboard commit SHA.
 - Owner status contains exactly nine Dashboard-related files: modified app.css, supplier/shell.js, layouts/supplier.blade.php, supplier/dashboard.blade.php, routes/web.php; new DashboardController, DashboardService, dashboard.css, DashboardBackendTest. Provide targeted staging for these only.
 - Unrelated deleted `resources/views/supplier/sales-payment.blade.php` and untracked `tatus` remain excluded. Do not delete, restore, or stage them implicitly.
@@ -308,7 +314,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 ## Supplier Dashboard package prepared — 2026-11-11
 
 - Reviewed pushed app baseline `0ed6c7f`: Dashboard cards/products/activity and shell chart were seeded examples; shared account label and notification count were hardcoded. Audit remains the latest confirmed app push (89 tests / 1,247 assertions before Dashboard changes).
-- Historical nine-file Dashboard installation checklist: [setup notes](DASHBOARD_BACKEND_SETUP.md). The current implementation is maintained in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). No migration or npm dependency change. Assistant has changed/pushed docs only; application installation, tests/build and acceptance are **pending**.
+- The historical nine-file Dashboard installation checklist has been retired; whole-application setup is covered by [SETUP_GUIDE.md](SETUP_GUIDE.md). The current implementation is maintained in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). No migration or npm dependency change. Assistant has changed/pushed docs only; application installation, tests/build and acceptance are **pending**.
 - Uses separate Stem/Bouquet on-hand totals, active-item low-stock from available quantities, Pending-only order count, all-time completed-sales net of linked refunds, gross completed-item ranking using saved order prices, and safe operational history from Orders/Inventory/Sales (not Admin audit/security history).
 - Replaces the sample period chart with a current-stock chart and unit selector. Removes fabricated percentage changes; no historical inventory or ML predictions are invented. Existing dashboard visual classes are retained with scoped CSS.
 - Shared layout shows actual account name/role, hides Admin-only navigation for Supplier, and shows snapshot alert counts on Dashboard; other pages link to Dashboard for counts. No push/polling notification backend is claimed.
@@ -361,7 +367,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 ## Reports backend package completed for installation — 2026-11-10
 
 - Resumed this chat and reread current repository/docs. App ReportService.php is not yet pushed; Reports JS and routes still match the 8e2ec1b baseline. Do not overwrite a different local uncommitted candidate without reviewing its diff.
-- The historical Reports package and its installation notes are summarized in [Reports setup](REPORT_BACKEND_SETUP.md); current ReportService, ReportController, Reports frontend, routes, and tests are maintained in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). No source files are duplicated in this docs repository.
+- The historical Reports implementation package is recorded in dated project history; current ReportService, ReportController, Reports frontend, routes, and tests are maintained in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). No source files are duplicated in this docs repository.
 - Seven real Admin-only read-only report sources: Sales, Payments, Inventory, Orders, Delivery, Clients and actual Spoilage movements. Refunds-to-date restate original completed-sale days; payments separately retain verified gross/refund/net; client aggregates use stable IDs; negative availability and separate Stem/Bouquet units are preserved.
 - PDF/Excel/Print use all searched rows across pages from the same loaded snapshot, with generation time and reporting definitions. Refresh preserves old data on failure; numeric precision and escaping are checked.
 - Completed the previously incomplete PHP test draft. Nine isolated ReportBackendTest cases now cover all seven datasets, no writes, stable identities, unchanged price snapshots, payment/stock separation, actual spoilage, negative availability, Philippine dates and Admin/session access.
@@ -388,7 +394,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 
 ## Sales & Payments backend package prepared — 2026-11-07
 
-- Complete 15-file implementation prepared against application checkpoint 9556331. [historical setup notes](SALES_BACKEND_SETUP.md) are retained for context; current implementation is maintained in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). Owner installation, PHP tests, browser acceptance and application push are pending.
+- The 15-file Sales & Payments implementation package was prepared against application checkpoint 9556331; current implementation is maintained in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). Owner installation, PHP tests, browser acceptance and application push are pending.
 - New migration 2026_11_07_090000_create_finance_tables.php adds finance_operations (atomic actor-bound UUID replay and durable per-method normalized reference uniqueness) and append-only payment_refunds. Existing flower_prices, order_payments and immutable sales_records remain.
 - Admin/Supplier selling-price management, one full Pending payment per eligible non-cancelled order, manual receipt confirmation, Admin-only bounded partial/full refunds, financial history and actual Sales UI integration are supplied with all six routes.
 - Payment, confirmation and refund never alter inventory/reservations/fulfillment or create/delete Sales Records. Existing price and commercial snapshots remain immutable. No partial installments or additional payments; no new Paid-before-Completion gate.
@@ -414,7 +420,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 
 ## User Management backend package prepared — 2026-11-07
 
-- Full replacements prepared against application 43695bf; owner installation/tests/browser approval and application push are pending. See [User backend setup](USER_BACKEND_SETUP.md).
+- Full User Management replacements were prepared against application 43695bf; owner installation/tests/browser approval and application push were pending at that historical checkpoint.
 - Existing users table and User model are reused; no new migration or dependency. Admin-only operational account create/edit/status/reset, global case-insensitive email uniqueness, forced temporary-password change, bcrypt byte/null protection, self-access and last-active-Admin safeguards, sorted Admin locks and stale-write versions are included.
 - New account session signature middleware, AuthController integration and remember-token rotation revoke older access. Current unsigned sessions must sign in again after install.
 - Actual delivery-role login now has a separately scoped Assigned Deliveries workspace. Only assigned deliveries/details/private proof and fail/deliver actions are allowed. Supplier routes remain admin/supplier only. Request authorization and locked service assignment checks both enforce ownership.
@@ -461,7 +467,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 ## Order Management backend package prepared — 2026-11-06
 
 - Owner explicitly requested proceeding; Client application push confirmation remains absent. Last confirmed application commit remains Batch330b885.
-- Full [Order backend package](ORDER_BACKEND_SETUP.md) prepared: six-table migration/models, exact-cent Money helper, order service/requests/controller, Inventory reservation-fulfillment extension, Sales-owned price setup command/fee config, approved UI integration, live Client order history and regression tests.
+- Historical Order backend package prepared: six-table migration/models, exact-cent Money helper, order service/requests/controller, Inventory reservation-fulfillment extension, Sales-owned price setup command/fee config, approved UI integration, live Client order history and regression tests.
 - Confirmation Admin-only reserves full quantities without deduction. Actual complete pickup collection atomically consumes holds, records FIFO Stock-Out once and creates one immutable Sales Record. Delivery stops Ready for Delivery; actual Delivery completion integration is later.
 - Existing single-full-payment recording rule is preserved; payment state remains separate and read-only here. No new Paid-beforeCompletion gate, fabricated payment, refund, or default selling price/fee.
 - Prices must be explicitly configured through sales:set-price setup; new Delivery requires explicit ORDER_DELIVERY_FEE. These are foundations for later Sales/Payments backend, not its completed UI.
@@ -487,7 +493,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 ## Spoilage deferred; Supplier Client backend prepared — 2026-11-06
 
 - Owner explicitly deferred Spoilage Prediction and requested the next module. Do not resume ML work or invent date-based risk classifications; no model/dataset was supplied.
-- Full [Supplier Client backend package](CLIENT_BACKEND_SETUP.md) prepared: clients migration/model, four validation requests, transactional service/controller, approved Blade integration/commented JS and eight isolated SQLite tests.
+- Historical Supplier Client backend package prepared: clients migration/model, four validation requests, transactional service/controller, approved Blade integration/commented JS and eight isolated SQLite tests.
 - users is the single source for identity/auth/status; clients holds code/contact/address. Fixed role client, hashed temporary password, required first-change flag, global case-insensitive email uniqueness, stale-edit checks and desired-state status updates.
 - No credentials/privileges in public client DTOs, no hard deletion, no User/auth-route changes. Client portal/login is still deferred and current Supplier login does not admit clients.
 - No sample orders or fabricated purchase totals; order history remains unavailable until Order backend integration.
@@ -523,7 +529,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 
 ## Batch Management backend package prepared — 2026-11-05
 
-- Full Batch module source and [setup instructions](BATCH_BACKEND_SETUP.md) prepared for owner installation; not yet owner-approved or application-pushed.
+- Full Batch module source and historical installation instructions prepared for owner installation; not yet owner-approved or application-pushed.
 - Reuses Inventory batches/movements/operations. No new migration, stock ledger, physical deduction, or manual Batch spoilage endpoint.
 - Includes full replacement shared InventoryService (only two new methods), BatchController, UpdateBatchRequest, approved Blade/JS integration and seven isolated SQLite tests.
 - Metadata-only edits preserve stock identity/quantities/units/spoilage; append zero-quantity signed history with before/after snapshots. UUID replay and stale-version checks use the shared Flower-first transaction lock.
@@ -558,7 +564,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 
 ## Inventory Management backend package prepared — 2026-11-05
 
-- Full module source prepared with complete file downloads and setup instructions in [Inventory Backend Setup](INVENTORY_BACKEND_SETUP.md).
+- Full Inventory module source and installation instructions were prepared at that historical checkpoint.
 - Includes five-table migration, five models, five validation request classes, transactional InventoryService, controller, approved Blade integration, commented JavaScript and eight isolated SQLite service tests.
 - Stock-In uses server-derived unit snapshots and BAT codes; receipt correction appends signed ledger history; manual Stock-Out supports FIFO, documented batch override, and human-confirmed spoilage.
 - Per-item locks and operation UUID/payload fingerprints protect physical balances and matching retries. Active reservations reduce available stock.
