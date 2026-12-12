@@ -870,3 +870,12 @@ All meaningful documentation and project-planning updates are recorded here.
 - Confirmed indefinite initial retention with no automatic deletion or archival; excluded real-time monitoring, alerts, advanced security analytics, and external log storage.
 - Documented implementation considerations for unauthenticated event actors and protection of append-only audit integrity.
 - Requirements/documentation only; no Audit Trail UI, event capture, export/print functionality, backend, or database schema changed.
+
+
+## 2026-12-12 — Flower image catalog import prepared
+
+- Added documentation for the adjusted 694-image dataset and idempotent import workflow.
+- Prepared an Artisan command to attach images to unique name/category matches and create missing Bouquet catalog products.
+- Added Chrysanthemums and Hydrangeas to Supplier category options and request validation.
+- Import intentionally leaves existing product type and operational/financial data unchanged, and does not invent selling prices or inventory.
+- Local database import and browser/build/test verification are pending.
