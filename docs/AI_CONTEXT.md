@@ -30,7 +30,8 @@ When sources disagree, inspect the current application code and migrations. Trea
 
 ### Business rules that must not regress
 
-- Inventory is reserved when appropriate, but physical stock is deducted only after actual pickup collection or successful delivery. Order placement, payment confirmation, Processing, Ready for Pickup, and Out for Delivery are not stock-out events.
+- The current application creates inventory reservations during order placement while the order is Pending. Reservations reduce available-to-allocate stock but do not reduce physical On-Hand. Admin confirmation does not create the initial reservation.
+- Physical stock is deducted only after actual pickup collection or successful delivery. Order placement, payment confirmation, Processing, Ready for Pickup, and Out for Delivery are not stock-out events.
 - Repeated fulfillment completion must not deduct stock twice.
 - An order requires one exact full payment. Do not implement partial, split, installment, underpaid, or overpaid payments unless the owner explicitly changes the approved rule.
 - Cancellation/refund and post-fulfillment stock restoration must follow the current [business logic](BUSINESS_LOGIC.md); do not assume the existing implementation fully covers every approved outcome.
@@ -51,7 +52,7 @@ See [Business Logic](BUSINESS_LOGIC.md), [Requirements](REQUIREMENTS.md), and [D
 
 ### AI instruction-file discrepancy
 
-The application repository's generated `AGENTS.md` and `CLAUDE.md` currently state that the project runs on PHP 8.5. That statement conflicts with the committed `composer.json` requirement `php: ^8.3` and the previously confirmed local PHP 8.3.36 environment. Treat the generated PHP 8.5 statement as stale; use `composer.json`, `composer.lock`, and the actual `php -v` output as the authorities. These application-repository instruction files were reviewed but were not changed as part of this documentation-only update.
+The application repository's `AGENTS.md` and `CLAUDE.md` have been aligned to the committed `composer.json` PHP constraint `^8.3`. The actual installed runtime still must be checked with `php -v`; do not infer the machine's runtime from the Composer constraint.
 
 ### Documentation maintenance rules
 
@@ -61,7 +62,7 @@ The application repository's generated `AGENTS.md` and `CLAUDE.md` currently sta
 - Keep one central [Setup Guide](SETUP_GUIDE.md) for whole-application installation, dependencies, environment configuration, and troubleshooting. Do not maintain separate per-module backend setup guides. Put current module responsibilities in [Modules](MODULES.md), approved rules in [Business Logic](BUSINESS_LOGIC.md), architecture in [System Architecture](SYSTEM_ARCHITECTURE.md), and executable source/tests in the application repository.
 - Keep module CSS and JavaScript separate when working on Supplier UI; use the completed Flower Management UI as the established visual reference.
 - Update the relevant documentation after an approved implementation milestone, and record the exact application commit and verification evidence only when supplied or independently verified.
-- This entry is a documentation orientation update; it does not implement application fixes, change application-repository files, or claim new test execution.
+- Documentation reconciliation on 2026-12-12 also corrected the project overview, reservation timing, observation schema notes, setup dependency instructions, and historical UI-status labels. The application instruction files were updated only to correct their PHP-version statement; no application runtime code, dependencies, migrations, or business behavior were changed, and no new tests are claimed.
 
 ---
 
