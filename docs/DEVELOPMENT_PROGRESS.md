@@ -14,7 +14,7 @@
 
 ### Documentation structure
 
-- `SETUP_GUIDE.md` is the single guide for installing and configuring the complete application on a new Windows device.
+- `SETUP_GUIDE.md` is the single guide for installing and configuring the complete application on a new Windows device. Frontend packages, including Reports PDF/Excel dependencies, are installed from the committed npm lockfile rather than through per-module install commands.
 - Per-module backend setup guides have been retired because they duplicated installation commands and contained checkpoint-specific file-copy instructions that can become stale.
 - Module-specific responsibilities and approved behavior remain in `MODULES.md`, `BUSINESS_LOGIC.md`, and `SYSTEM_ARCHITECTURE.md`; development evidence remains in this progress history. Application source files and executable tests belong in the application repository.
 
@@ -29,7 +29,7 @@
 | Spoilage observations and closing | Daily observations are built from actual inventory history. Eligible Admin/Supplier login and logout trigger bounded catch-up for missing completed days; today remains a draft. Day closing and invalidation/revision handling are implemented. There is no periodic/date-based observation scheduler. |
 | Spoilage prediction | Python forecasting integrated through Laravel services/process execution; flower-level ARIMA workflow; saved predictions and input fingerprints; automatic refresh when inputs change; High/Critical dashboard alerts; dedicated prediction views. The 2026-11-28 merge adds multiple forecast periods and reproducible presentation data. Forecasts remain advisory and are not inventory transactions. |
 | Client management | Admin/Supplier-managed client records and account linkage. |
-| Orders and fulfillment | Supplier/Admin order workflow and client storefront order submission/tracking; pickup and delivery methods; price and delivery-fee snapshots; reservations and status history. |
+| Orders and fulfillment | Supplier/Admin order workflow and client storefront order submission/tracking; pickup and delivery methods; price and delivery-fee snapshots; reservations created transactionally at Pending order placement; status history. Reservations reduce available stock, not physical On-Hand. |
 | Delivery | Delivery records, assignment/scheduling, delivery personnel access, status updates, and delivery history/proof workflow. |
 | Sales and payments | Price management, payment recording and confirmation, payment history, refunds, and sales records. Current implementation uses one exact full payment per order; it does not implement partial or split payments. |
 | Reports | Admin-only read-only Reports endpoint and frontend for Sales, Payments, Inventory, Orders, Delivery, Clients, and Spoilage, with table views and PDF/Excel/Print export support. See [Reports backend reference](REPORTS_BACKEND_PLAN.md). |
@@ -72,6 +72,8 @@ The existence of these test files is verified from the current repository tree. 
 6. **Deployment readiness:** validate production environment configuration, database migrations, Python runtime/dependencies, writable storage/cache paths, queue/session/cache configuration, backup/restore, and secure secrets on the intended host. No production deployment is claimed by this checkpoint.
 
 ### Documentation reconciliation completed — 2026-12-12
+
+The 2026-12-12 follow-up review corrected the Project Overview, aligned reservation timing across Business Logic and Daily Observations, removed the obsolete separate Reports npm-install step, clarified historical UI milestone notes, and aligned the application AI instruction files with the Composer PHP constraint. These are documentation/instruction corrections only; no operational application code or business behavior was changed.
 
 The following documentation-repository updates were completed in the current sequential reconciliation workflow:
 
