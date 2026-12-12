@@ -61,8 +61,8 @@ The forecasting query pools completed, unexcluded observations with valid openin
 
 ## Preserved business rules
 
-- Order confirmation reserves stock; payments and Ready for Pickup/Delivery do not issue it.
-- Actual collected pickup and successful delivered completion issue reservations once, using the existing inventory flow and FIFO rules.
+- Order placement creates the reservation while the order is Pending; Admin confirmation does not create the initial reservation. Payments and Ready for Pickup/Delivery do not issue physical stock.
+- Actual collected pickup and successful delivered completion consume the active reservation and issue stock once, using the existing inventory flow and FIFO rules.
 - Manual spoilage is recorded through Inventory Stock-Out, with the existing remarks and partial/full depletion behavior.
 - Sales, payments/refunds, reservations, proof requirements, authorization and physical stock accounting are unchanged.
 - Observations are derived records. They do not make additional stock deductions.
