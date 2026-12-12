@@ -1,5 +1,17 @@
 # UI/UX Guidelines
 
+## Current application and design baseline — 2026-12-12
+
+This document combines current design rules with dated UI decisions retained as project history. The dated sections below record what was approved or pending at that time; their old “Next”, “deferred”, “not implemented”, or “pending” statements are not the current application status unless they are repeated in the current references.
+
+- The Supplier/Admin operational modules and Client storefront have progressed beyond the original UI-only prototype stage. Check [Modules](MODULES.md) for the current route/module map and [Development Progress](DEVELOPMENT_PROGRESS.md) for implementation status.
+- The Client storefront is present in the application. Do not treat old notes saying that the separate Client panel is deferred as current.
+- Use the approved Flower Management page as the Supplier module visual reference, with separate Blade, CSS, and JavaScript files where page-specific styling or interactions are needed.
+- Preserve the established green botanical design direction, shared layout, Bootstrap-based styling, and Bootstrap Icons. Do not introduce a competing UI framework or revive removed filters/actions without a new owner decision.
+- Current known browser-acceptance and integration gaps are tracked in [Development Plan](DEVELOPMENT_PLAN.md); visual approval or the presence of a route is not by itself proof of complete end-to-end acceptance.
+- Historical prototype descriptions of harvest/expiry fields, sample-only behavior, or unimplemented modules must not override the current schema and code.
+
+
 ## Approved Dashboard spoilage alerts - 2026-11-18
 
 - Wyn approved the current-only High/Critical risk integration, the reference-image redesign of only the alerts section, and removal of the redundant Dashboard Refresh button and visible Updated timestamp.
@@ -9,9 +21,9 @@
 - Surrounding dashboard charts, summary cards, navigation and existing login/logout observation catch-up are preserved. Backend generatedAt remains in the data response; only the visible Updated line and manual page-refresh control were removed.
 - Verification: Full regression: **142 passed / 1,857 assertions**; Dashboard suite: **14 passed / 227 assertions**. Production build, Pint and whitespace checks passed. Existing unresolved image-reference and large-chunk build warnings remain. Headless Chrome desktop and true 390px mobile emulation used isolated backend fixtures; mobile page width remained 390px with the table scrolling inside the card. No production stock fixtures were inserted, and these visual checks do not establish every real Python/MySQL browser flow.
 - Application checkpoint: [`1181d06`](https://github.com/wyntheprogrammer/flowertrack-ims/commit/1181d067e99e65a47acb7da590a86035b71154e2) (verified on main).
-- Next: remaining real-browser acceptance for automatic prediction refresh (unchanged reload, changed stock/history and unavailable forecasts), plus any outstanding exports/mobile checks. Client storefront and real-data evaluation/deployment remain later work. No new business scope is approved by this checkpoint.
+- Historical next-step note at this checkpoint: remaining browser acceptance, export/mobile checks, real-data evaluation, and deployment readiness. Check the current Development Plan before treating any of these as outstanding.
 
-**Last updated:** 2026-11-18
+**Historical checkpoint date:** 2026-11-18
 
 
 
@@ -35,7 +47,7 @@
 - Files: `resources/views/supplier/spoilage-prediction.blade.php`, `resources/css/supplier/spoilage-prediction.css`, `resources/js/supplier/spoilage-prediction.js`; CSS/JS imports in `resources/css/app.css` and `resources/js/app.js`.
 - Replace the spoilage placeholder with an explicit view route, keeping `/supplier/spoilage-prediction` and `supplier.spoilage-prediction`.
 - Validation: owner approved the local appearance. No independent browser run, current production build or application commit/push was verified for this module.
-- Next exact task: build/check, commit and push Spoilage Prediction UI, verify push, then begin Supplier Client Management UI. The separate Client panel remains deferred.
+- Historical next-step note at this checkpoint: build/check and publish the Spoilage Prediction UI, then continue Supplier UI work. The later application baseline supersedes the statement that the Client storefront is deferred.
 ## 1. Overall design direction
 
 - Platform: web application.
@@ -217,7 +229,7 @@ This approval covers the local UI prototype. Sample data is held separately from
 - Source files: `resources/views/supplier/batches.blade.php`, `resources/css/supplier/batches.css`, `resources/js/supplier/batches.js`; app CSS/JS imports, route and sidebar provide integration.
 - Sample data is temporary and separate from Inventory. The three-day approaching-freshness window is a UI demonstration setting, not a finalized business or ML threshold.
 - JavaScript syntax and isolated batch-rule checks passed. The owner approved the local UI; the final local build/full browser checks and application push were not independently confirmed here.
-- Next: verify Batch Management application build/commit/push, then start Spoilage Prediction UI. Keep Client UI/backend work deferred according to the UI-first sequence.
+- Historical next-step note at this checkpoint: verify the Batch Management UI publication and continue the original Supplier UI sequence. The Client storefront has since been implemented; see the current Modules and Development Progress references.
 
 ### Updated — spoilage workflow and Batch controls (2026-11-03)
 
