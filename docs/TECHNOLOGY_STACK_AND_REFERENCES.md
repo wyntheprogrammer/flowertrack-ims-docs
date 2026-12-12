@@ -31,7 +31,7 @@ This document records the requested repositories as learning/reference resources
 
 ## Local development setup
 
-The initial Windows development environment is installed, the Laravel starter page has been verified locally, and the Laravel starter project has been pushed to the public application repository.
+These are owner-confirmed local setup observations from earlier development. They are not live checks of the current machine; repository dependency constraints and lockfile versions are recorded separately below.
 
 | Tool | Current setup |
 |---|---|
@@ -41,15 +41,13 @@ The initial Windows development environment is installed, the Laravel starter pa
 | PHP | 8.3.36 at `C:\xampp\php\php.exe` |
 | Composer | 2.11.1 |
 | PHP ZIP | Enabled in XAMPP's `php.ini` |
-| Laravel | 13.11.0 installed in `C:\xampp\htdocs\FlowerTrack` |
+| Laravel | Previously owner-confirmed local installation: 13.11.0. The current application repository requires `^13.17` and locks `v13.39.0`; verify/update the local installation before treating it as current. |
 | Visual Studio Code | Installed; FlowerTrack project opened with `code .` |
 | Node.js | Owner-confirmed local version at the time of setup: 26.13.0; verify locally before relying on it as current. |
 | npm | Owner-confirmed local version at the time of setup: 11.20.0; verify locally before relying on it as current. |
 | Git | 2.52.0.windows.1; verified with `git --version`; global identity configured as `wyn` / `wyntheprogrammer@gmail.com` |
 | Application repository | [`wyntheprogrammer/flowertrack-ims`](https://github.com/wyntheprogrammer/flowertrack-ims), public; branch `main` | Initial commit `ca10822` pushed; local branch tracks `origin/main` |
 | Local Laravel URL | `http://127.0.0.1:8000` (verified with `php artisan serve`) |
-| Node.js / npm | Previously owner-verified as Node.js 26.13.0 and npm 11.20.0; these are historical local observations, not guaranteed current versions. |
-| Git | Installed and verified: 2.52.0.windows.1 |
 
 The XAMPP package version itself has not yet been recorded. The bundled database reports MariaDB 10.11.16; document this accurately as MariaDB rather than assuming it is Oracle MySQL.
 
