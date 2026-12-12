@@ -134,7 +134,7 @@ This owner-approved rule supersedes earlier instructions that deducted stock at 
 - Stock-out must consume the active reservation and write the inventory ledger movement in the same transaction.
 - An order-linked sales record must be created at most once for the completed order.
 
-<badge color="warning">Application discrepancy to fix</badge>
+**Known application discrepancy — needs a code fix.**
 
 The approved Pickup rule above is **not fully enforced by the current application code on `main`**. In `OrderService::completePaidOrder()`, a paid pickup is currently eligible for completion while its status is Confirmed, Processing, or Ready for Pickup. The method is called after pickup status transitions and after payment confirmation. As a result, confirming payment before actual collection can issue reserved stock and complete the order too early.
 
