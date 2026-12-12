@@ -1,5 +1,7 @@
 # Sales & Payments backend setup
 
+> **Historical setup notes — not the canonical source of code.** This guide was prepared against an earlier application checkpoint. The current implementation and executable tests are maintained in the [FlowerTrack application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). Treat file lists, commands, and expected results below as historical context; verify against the current application branch before using them.
+
 Prepared 2026-11-07 against application checkpoint `9556331`.
 
 Copy all 15 full replacement files to the exact paths shown. Create the new migration file directly as `database/migrations/2026_11_07_090000_create_finance_tables.php`; do not create a second migration with the same suffix and do not edit the older Order migration.
