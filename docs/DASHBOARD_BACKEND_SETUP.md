@@ -27,18 +27,18 @@ Verified by owner 2026-11-11: **9 Dashboard tests passed / 130 assertions; full 
 - Notification badge/counts use the Dashboard snapshot. Other pages provide inventory/order links and a Dashboard link without a fake or stale count. No polling, notifications table, push delivery or prediction alert engine is claimed.
 - Page refresh or Apply re-reads actual DB data. This package deliberately uses server-rendered Blade and accessible SVG; no chart dependency or extra Vite entry is required.
 
-## Install complete files
+## Historical file inventory (reference only)
 
-Open [DASHBOARD_BACKEND_FULL_CODE.md](DASHBOARD_BACKEND_FULL_CODE.md).
+The former full-code snapshot has been removed from this documentation repository to avoid duplicating the application source. Use the [current application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main) as the canonical source for these files.
 
-Create these four new files with exactly the provided paths:
+The original package listed these four files as new at that historical checkpoint:
 
 1. `app/Services/DashboardService.php`
 2. `app/Http/Controllers/Supplier/DashboardController.php`
 3. `resources/css/supplier/dashboard.css`
 4. `tests/Feature/DashboardBackendTest.php`
 
-Replace these five existing files with their complete code blocks:
+The original package listed these five existing files for replacement at that historical checkpoint:
 
 1. `resources/css/app.css` — retains module imports and adds Dashboard CSS.
 2. `resources/js/supplier/shell.js` — retains navigation/panel controls and removes seeded chart generation.
@@ -46,7 +46,7 @@ Replace these five existing files with their complete code blocks:
 4. `resources/views/layouts/supplier.blade.php`
 5. `routes/web.php` — preserves existing routes/middleware, connects DashboardController and adds `supplier.dashboard.data`.
 
-Save all files (VS Code: Ctrl+K, then S). If your local versions differ from checkpoint `0ed6c7f`, review your diff before replacing the shared files. Do not overwrite unrelated uncommitted work.
+This list is historical only; it is not an instruction to recreate or overwrite files in the current application. If your local versions differ from checkpoint `0ed6c7f`, review your diff before replacing the shared files. Do not overwrite unrelated uncommitted work.
 
 No `php artisan migrate` is needed for this module. Do not generate Dashboard tables. Existing business tables are its data source. Do not change `vite.config.js` or add a standalone `@vite('resources/js/supplier/dashboard.js')` entry.
 
