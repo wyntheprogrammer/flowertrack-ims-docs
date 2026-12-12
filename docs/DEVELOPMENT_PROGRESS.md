@@ -1,5 +1,102 @@
 # Development Progress
 
+## Current application status and completed work — 2026-12-12
+
+**This section is the authoritative current checkpoint.** The dated entries below it are a historical development log. Where an older entry describes work as pending, proposed, or not yet implemented, use this current checkpoint and the current source documents instead.
+
+### Repository baseline
+
+- Application repository: [wyntheprogrammer/flowertrack-ims](https://github.com/wyntheprogrammer/flowertrack-ims), branch `main`.
+- Latest application commit inspected for this checkpoint: [`206234f5cd`](https://github.com/wyntheprogrammer/flowertrack-ims/commit/206234f5cd21375a309f1bfaab89b28aca17aa60), dated 2026-11-28. It merges the flower-forecast presentation feature.
+- Documentation repository: [wyntheprogrammer/flowertrack-ims-docs](https://github.com/wyntheprogrammer/flowertrack-ims-docs), branch `main`.
+- Application runtime baseline: Laravel 13, PHP constraint `^8.3`, Laravel framework constraint `^13.17`. The owner-confirmed local environment previously reported PHP 8.3.36 and MariaDB 10.11.16 under XAMPP; local versions are not a guarantee of deployment versions.
+- The application source was reviewed on GitHub `main`; this documentation update does not claim that the application test suite, production build, or browser acceptance was run on the owner's machine.
+
+### Implemented application areas
+
+| Area | Current implementation checkpoint |
+|---|---|
+| Authentication and access | Role-based Admin, Supplier, Delivery Personnel, and Client access; server-side authorization; active-account and required-password-change checks; admin-managed user accounts and password workflows. |
+| Supplier/Admin dashboard | Operational dashboard with inventory/order/sales summaries, activity information, and current High/Critical spoilage-risk alerts. Dashboard reads saved forecasts and does not run Python merely because the page is opened. |
+| Flower catalog management | Stem and Bouquet products, flower details and images, active/inactive status, and price/catalog integration. |
+| Inventory and batches | Stock-In/Stock-Out ledger, batches, unit handling, FIFO allocation, reservations, storage-condition metadata, movement history, and audit integration. The current schema no longer contains batch `harvest_date` or `expiry_date` columns. |
+| Spoilage observations and closing | Daily observations are built from actual inventory history. Eligible Admin/Supplier login and logout trigger bounded catch-up for missing completed days; today remains a draft. Day closing and invalidation/revision handling are implemented. There is no periodic/date-based observation scheduler. |
+| Spoilage prediction | Python forecasting integrated through Laravel services/process execution; flower-level ARIMA workflow; saved predictions and input fingerprints; automatic refresh when inputs change; High/Critical dashboard alerts; dedicated prediction views. The 2026-11-28 merge adds multiple forecast periods and reproducible presentation data. Forecasts remain advisory and are not inventory transactions. |
+| Client management | Admin/Supplier-managed client records and account linkage. |
+| Orders and fulfillment | Supplier/Admin order workflow and client storefront order submission/tracking; pickup and delivery methods; price and delivery-fee snapshots; reservations and status history. |
+| Delivery | Delivery records, assignment/scheduling, delivery personnel access, status updates, and delivery history/proof workflow. |
+| Sales and payments | Price management, payment recording and confirmation, payment history, refunds, and sales records. Current implementation uses one exact full payment per order; it does not implement partial or split payments. |
+| Reports | Admin-only read-only Reports endpoint and frontend for Sales, Payments, Inventory, Orders, Delivery, Clients, and Spoilage, with table views and PDF/Excel/Print export support. See [Reports backend reference](REPORTS_BACKEND_PLAN.md). |
+| Audit Trail | Centralized audit events and Admin-only audit review. |
+| Client storefront | Gemma's Flower Shop pages, catalog and product details, session cart, checkout review, customer sign-in, order submission/confirmation, order tracking, payment/refund history, and My Profile/password changes are present on application `main`. Storefront and operational workflows still require end-to-end acceptance with realistic data. |
+
+### Recent application milestones verified on main
+
+- **2026-11-28 — Forecast presentation:** multi-period flower forecasts and reproducible presentation data were merged to application `main` in commit `206234f5cd`.
+- **2026-11-26 — Orders, delivery fees, customer history:** commit `47ba531458` updated order reservations, delivery fees, and customer history.
+- **2026-11-24 — Operational workflow fixes:** commit `2d4a378573` addressed inventory, order, delivery, and payment workflows.
+- **2026-11-22 — Client profile and password changes:** commit `6afbce00de` implemented My Profile and password changes.
+- **2026-11-22 — Flower-level ARIMA:** commits `1a2ac0d3b8`, `14915a8b51`, and `b32634471a` aligned the flower-level ARIMA training and production workflow with the notebook.
+- Earlier completed checkpoints and their test results remain in the dated history below. Do not transfer an old test count to the current application revision without rerunning the suite.
+
+### Current verified test inventory
+
+The application repository contains feature test files for Audit, Batch, Batch Observation, Catalog, Client Authentication, Client Backend, Client Order Submission, Dashboard, Delivery, Inventory, Order, Presentation Demo Seeder, Reports, Sales, Spoilage Auto Refresh, and User Backend.
+
+The existence of these test files is verified from the current repository tree. Their presence is not proof that all tests pass on the current commit. Use a fresh test run and record its exact command, result, assertion count, and environment before reporting a current pass.
+
+### Approved business rules that remain binding
+
+- Products are sold as Stem or supplier-made Bouquet. Do not assume a bouquet bill of materials or deduct component stems.
+- Reservations reduce available-to-promise stock, not physical on-hand stock.
+- Actual inventory deduction must happen only on successful customer pickup or successful delivery. Payment confirmation, order placement, Ready status, and Out for Delivery do not by themselves justify Stock-Out.
+- One exact full payment is required per order; no partial, split, installment, underpayment, or overpayment flow.
+- Cancellation/refund before Stock-Out releases reservations. After Stock-Out, any physical restoration must be represented by a compensating inventory movement.
+- Actual spoilage reports use recorded spoilage movements; predicted risk is not actual spoilage and must not change inventory automatically.
+- Reports are read-only and must not create or modify source transactions.
+- Keep all currency calculations in integer cents and retain the saved price and delivery-fee snapshots for historical orders.
+
+### Known implementation gaps and acceptance work
+
+1. **Pickup stock-out timing:** the current `OrderService::completePaidOrder()` path can complete a pickup order when its status is `Confirmed`, `Processing`, or `Ready for Pickup`. This does not fully enforce the approved rule that deduction occurs only after actual customer collection. Review and correct the trigger before treating pickup fulfillment as fully accepted.
+2. **Post-fulfillment refund/restock:** `SalesPaymentService::refund()` handles cancellation and reservation release for a full refund before Stock-Out, but a refund after Stock-Out does not automatically create a compensating inventory movement. Define and implement the approved recovery workflow with tests.
+3. **Client and operational end-to-end acceptance:** exercise customer sign-in, cart/checkout, order ownership, order submission, staff fulfillment, successful pickup/delivery, payment/refund history, and profile behavior in a browser with realistic isolated data. Include desktop and mobile checks.
+4. **Forecast acceptance and model evaluation:** verify unchanged-input reuse, changed-input refresh, insufficient/unavailable forecast behavior, and presentation-period behavior in the target environment. Model quality and real-world predictive accuracy require separate evaluation against suitable observed outcomes; do not infer accuracy from implementation or passing unit tests.
+5. **Reports contract review:** the Orders payload does not currently include a separate payment-status field; client order counts include all order statuses; Delivery is a current-state report rather than historical attempt analytics; Payments is cumulative-to-date rather than period cash flow. Confirm whether these are acceptable or require approved changes.
+6. **Deployment readiness:** validate production environment configuration, database migrations, Python runtime/dependencies, writable storage/cache paths, queue/session/cache configuration, backup/restore, and secure secrets on the intended host. No production deployment is claimed by this checkpoint.
+
+### Documentation reconciliation completed — 2026-12-12
+
+The following documentation-repository updates were completed in the current sequential reconciliation workflow:
+
+- `docs/DATABASE_SCHEMA.md` — replaced the stale schema outline with the migration-backed current schema.
+- `docs/BUSINESS_LOGIC.md` — reconciled implemented behavior with approved business rules and recorded operational gaps.
+- `docs/SYSTEM_ARCHITECTURE.md` — updated the application architecture and runtime integration.
+- `docs/REQUIREMENTS.md`, `docs/MODULES.md`, `docs/WORKFLOWS.md`, and `docs/DEVELOPMENT_PLAN.md` — updated current baselines while retaining historical requirements where appropriate.
+- `docs/AI_CONTEXT.md` and the docs repository `README.md` — updated project context and documentation navigation.
+- Four full-code reference documents — labeled as historical snapshots without rewriting their captured code.
+- `docs/TECHNOLOGY_STACK_AND_REFERENCES.md` — reconciled framework, dependency, and forecasting technology descriptions.
+- `docs/REPORTS_BACKEND_PLAN.md` — updated the former Reports implementation plan to reflect the implemented endpoint, seven datasets, frontend behavior, tests, and known contract differences.
+
+These are documentation changes only. The application repository was not modified during this documentation-reconciliation sequence.
+
+### Next recommended development sequence
+
+1. Correct and test pickup Stock-Out timing against actual collection.
+2. Define and implement post-Stock-Out refund/restock compensation.
+3. Complete realistic browser acceptance of the Client storefront and end-to-end pickup/delivery workflows.
+4. Complete forecast refresh and presentation acceptance, then evaluate model quality separately.
+5. Resolve approved Reports contract decisions and update tests/documentation.
+6. Complete production deployment and operational readiness checks.
+
+**Maintenance rule:** inspect the current application `main` source before changing this progress record. Add a new dated checkpoint after implementation is merged and verified; do not rewrite old entries as though historical plans were current behavior.
+
+---
+
+## Historical development log
+
+The entries below preserve the project's dated decisions, implementation notes, and historical test results. They are not necessarily the current status. The authoritative status is the 2026-12-12 checkpoint above.
+
 ## Flower forecasting and My Profile — 2026-11-22
 
 Application commit b326344 publishes the flower-level ARIMA training and production workflow. See the [flower-level forecasting methodology](BUSINESS_LOGIC.md#flower-level-arima-forecasting). My Profile now uses the shared client account layout and displays name, sign-in email, linked phone and address, with a shop contact link for corrections. The Security section links to Change password. After a voluntary client password change, the controller redirects to My Profile. Verified on application main by source review. Browser acceptance remains pending.
