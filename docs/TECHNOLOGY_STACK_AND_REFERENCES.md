@@ -1,6 +1,6 @@
 # Technology Stack and Reference Repositories
 
-**Last updated:** 2026-11-01
+**Last updated:** 2026-12-12
 
 This document records the requested repositories as learning/reference resources. Listing a repository does **not** mean its code or package is automatically part of FlowerTrack IMS.
 
@@ -15,15 +15,19 @@ This document records the requested repositories as learning/reference resources
 
 | Technology | Planned use | Status |
 |---|---|---|
-| Laravel | Main PHP web framework | Core direction; Laravel 13.11.0 starter application installed locally |
-| PHP | Server-side language | Core; PHP 8.3.36 installed through XAMPP |
-| MySQL | Relational database | Core direction; XAMPP bundles MariaDB 10.11.16 for local development |
+| Laravel | Main PHP web framework | Implemented; application requires `laravel/framework` `^13.17`; `composer.lock` currently resolves `v13.39.0` |
+| PHP | Server-side language | Implemented; application requires PHP `^8.3`; owner-confirmed local XAMPP PHP is 8.3.36 |
+| MariaDB / MySQL-compatible SQL | Relational database | Implemented; owner-confirmed local XAMPP database is MariaDB 10.11.16. Describe the local server as MariaDB, not Oracle MySQL. |
 | HTML | Page structure | Core |
 | JavaScript | Browser interactions | Core |
-| Bootstrap | Main UI component framework | Core preference |
+| Bootstrap 5 | Main UI component framework | Implemented; `bootstrap` `^5.3.8` is imported by the Vite CSS entry |
 | Flexbox | Layout and alignment | Core styling technique |
 | Custom CSS | Colors, typography, sizing, spacing, visual refinement | Core styling technique |
-| Python | Potential spoilage prediction work | To decide |
+| Vite | Frontend asset bundling | Implemented; Laravel Vite plugin and Vite are used for CSS/JavaScript assets |
+| DataTables | Searchable and paginated data tables | Implemented with the Bootstrap 5 integration |
+| ExcelJS | Spreadsheet report export | Implemented |
+| jsPDF and jsPDF-AutoTable | PDF report export | Implemented |
+| Python | Spoilage forecasting and model training | Implemented; Laravel invokes project-local Python scripts through Symfony Process. ARIMA forecasting uses NumPy, pandas, and statsmodels; pinned dependencies are in `requirements.txt`. |
 
 ## Local development setup
 
@@ -39,12 +43,12 @@ The initial Windows development environment is installed, the Laravel starter pa
 | PHP ZIP | Enabled in XAMPP's `php.ini` |
 | Laravel | 13.11.0 installed in `C:\xampp\htdocs\FlowerTrack` |
 | Visual Studio Code | Installed; FlowerTrack project opened with `code .` |
-| Node.js | 26.13.0; verified with `node -v` |
-| npm | 11.20.0; verified with `npm -v` |
+| Node.js | Owner-confirmed local version at the time of setup: 26.13.0; verify locally before relying on it as current. |
+| npm | Owner-confirmed local version at the time of setup: 11.20.0; verify locally before relying on it as current. |
 | Git | 2.52.0.windows.1; verified with `git --version`; global identity configured as `wyn` / `wyntheprogrammer@gmail.com` |
 | Application repository | [`wyntheprogrammer/flowertrack-ims`](https://github.com/wyntheprogrammer/flowertrack-ims), public; branch `main` | Initial commit `ca10822` pushed; local branch tracks `origin/main` |
 | Local Laravel URL | `http://127.0.0.1:8000` (verified with `php artisan serve`) |
-| Node.js / npm | Installed and verified: Node.js 26.13.0, npm 11.20.0 |
+| Node.js / npm | Previously owner-verified as Node.js 26.13.0 and npm 11.20.0; these are historical local observations, not guaranteed current versions. |
 | Git | Installed and verified: 2.52.0.windows.1 |
 
 The XAMPP package version itself has not yet been recorded. The bundled database reports MariaDB 10.11.16; document this accurately as MariaDB rather than assuming it is Oracle MySQL.
@@ -129,6 +133,38 @@ Templates are references only. The project owner prefers a deliberate, custom-de
 | [kanboard/kanboard](https://github.com/kanboard/kanboard) | PHP application with database examples | Reference |
 | [phpmyadmin/phpmyadmin](https://github.com/phpmyadmin/phpmyadmin) | MySQL/MariaDB administration tool | Development tool/reference |
 | [laravel/laravel](https://github.com/laravel/laravel) | Laravel application structure, including migrations | Reference |
+
+
+## Current application implementation baseline
+
+The stack above is no longer only a proposed direction. It was checked against the application repository `main` branch on 2026-12-12. The following versions are repository declarations or lockfile resolutions, not a claim about every developer's local machine:
+
+| Component | Repository evidence | Current recorded version / constraint |
+|---|---|---|
+| PHP | `composer.json` | `^8.3` |
+| Laravel framework | `composer.json` / `composer.lock` | `^13.17` / locked `v13.39.0` |
+| Laravel Tinker | `composer.json` / `composer.lock` | `^3.0` / locked `v3.0.2` |
+| Bootstrap | `package.json` / `package-lock.json` | `^5.3.8` / locked `5.3.8` |
+| Bootstrap Icons | `package.json` / `package-lock.json` | `^1.13.2` / locked `1.13.2` |
+| DataTables Bootstrap 5 integration | `package.json` / `package-lock.json` | `^3.1.5` / locked `3.1.5` |
+| ExcelJS | `package.json` / `package-lock.json` | `^4.4.0` / locked `4.4.0` |
+| jsPDF | `package.json` / `package-lock.json` | `^4.2.1` / locked `4.2.1` |
+| jsPDF-AutoTable | `package.json` / `package-lock.json` | `^5.0.9` / locked `5.0.9` |
+| Vite | `package.json` / `package-lock.json` | `^8.0.0` / locked `8.3.5` |
+| Laravel Vite plugin | `package.json` / `package-lock.json` | `^3.1` / locked `3.2.0` |
+| Python forecasting libraries | `requirements.txt` | Exact versions pinned in that file; includes NumPy, pandas, SciPy, statsmodels, and supporting packages |
+
+### Implemented Python integration
+
+Python is part of the implemented spoilage-prediction feature, not a separate Flask or FastAPI service. `SpoilagePythonService` launches the configured project virtual-environment executable and exchanges JSON with `scripts/spoilage/predict.py` and `scripts/spoilage/predict_many.py`. Laravel owns the application workflow, validation, persistence, and prediction records; Python performs the statistical forecasting/model work. The application also includes a model-training Artisan command and a Python prediction test script.
+
+### Package and technology boundaries
+
+- Bootstrap 5 and Bootstrap Icons are imported through the application CSS entry; DataTables uses its Bootstrap 5 integration.
+- ExcelJS, jsPDF, and jsPDF-AutoTable are declared application dependencies for report exports.
+- Vite and `laravel-vite-plugin` build the frontend assets.
+- Filament, Spatie Laravel Permission, Laravel Excel, Chart.js, Axios, Tailwind, DaisyUI, Flask, and FastAPI remain reference/optional/alternative items in this document; do not describe them as installed or approved merely because they appear in the reference lists.
+- The local environment table records owner-confirmed setup observations. Re-check versions on the actual machine before using them for troubleshooting or setup instructions.
 
 ## Usage rule
 
