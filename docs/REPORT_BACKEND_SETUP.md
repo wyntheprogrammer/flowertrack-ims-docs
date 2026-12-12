@@ -1,5 +1,7 @@
 # Reports backend setup
 
+> **Historical setup notes — not the canonical source of code.** This guide was prepared against an earlier application checkpoint. The current implementation and executable tests are maintained in the [FlowerTrack application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). Treat file lists, commands, and expected results below as historical context; verify against the current application branch before using them.
+
 Prepared 2026-11-10 against the repository Reports UI/routes matching application checkpoint `8e2ec1b`. The current app repository does not yet contain ReportService.php. If you already installed another uncommitted Reports candidate locally, review that local diff before overwriting it.
 
 Copy the six full replacement files to the matching project paths. No new migration, database reset, Model or npm dependency is required. Existing jspdf, jspdf-autotable and exceljs dependencies remain in use.
