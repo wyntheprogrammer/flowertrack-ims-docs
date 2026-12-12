@@ -1,34 +1,148 @@
-# Reports Backend — Implementation Contract
+# Reports Backend — Implementation Reference
 
-**Prepared:** 2026-11-07
-**Status:** Source review and implementation plan only. No Reports backend code, PHP tests, browser verification, or application push is claimed.
+**Last reconciled:** 2026-12-12  
+**Application baseline:** `wyntheprogrammer/flowertrack-ims` on `main`  
+**Status:** Backend and client integration are implemented. Feature tests are present. This document records the implementation and remaining contract differences; it does not claim that tests were executed during this documentation update.
 
-## Existing approved UI
-- Keep `resources/views/supplier/reports.blade.php`, `resources/js/supplier/reports.js`, and their existing styles/visual design.
-- Current Reports UI has seven report types: Sales, Payments, Inventory, Orders, Delivery, Clients, Spoilage.
-- Keep search, page length, sorting, summary cards, chart, PDF, Excel, and Print behavior. Replace independent sample datasets with a read-only server-provided snapshot; do not present demo data as actual records.
-- Existing route `/supplier/reports` is inside `role:admin`. Any new data endpoint must be protected by the same Admin-only middleware.
+## 1. Current implementation
 
-## Data contract and correctness
-- Sales: only immutable completed-fulfillment Sales Records; gross is snapshotted completed total; subtract actual recorded refunds associated with that sale/order. Attribute refunds to original sale completion day (Asia/Manila), not refund entry day. Do not count payment confirmation as a sale.
-- Payments: show full recorded payment, pending/confirmed/refunded state, and confirmed collections distinctly; refunds are separate deductions and do not create a second payment. Preserve integer-cent arithmetic.
-- Inventory: physical on-hand from usable batch remaining quantities, active reservations separately, available = on-hand minus reserved; distinguish Stem and Bouquet quantities and never sum unlike units.
-- Orders: all actual orders, current order status and independent payment state; cancellation is not a completed sale.
-- Delivery: actual delivery records only; pickup orders excluded; assigned personnel and actual statuses, without treating scheduled as delivered.
-- Clients: actual client records and associated order counts; net completed purchases from completed sales less refunds, keyed by client ID rather than display name.
-- Spoilage: actual spoilage inventory movements only, not predicted risks; preserve batch, item, unit, quantity, remarks, and recorded time.
-- No reports endpoint may mutate inventory, sales, orders, receipts, refunds, reservations, or audit history.
+The Reports page is an Admin-only, read-only reporting feature with seven report types:
 
-## Implementation sequence
-1. Inspect the live migrations/models for exact column names and relationship keys, plus the full Reports JS rendering/export path.
-2. Implement a read-only Reports service and Admin-only JSON controller route; return consistent DB-derived rows, summary inputs, and data definitions.
-3. Replace hardcoded report samples with authenticated fetch, explicit loading/empty/error states, and consistent snapshot export/print; preserve the approved layout.
-4. Add feature tests for Admin-only access, zero-data behavior, exact-cent/refund rules, inventory/reservation distinction, mixed units, and fulfillment-only sales.
-5. Run PHP tests, JS syntax/build, and browser/export verification locally. Record actual results; never infer passes.
-6. On owner acceptance, update AI_CONTEXT.md, DEVELOPMENT_PROGRESS.md and CHANGELOG.md; stage only intended application files, commit, and supply `git push origin main`. Verify remote commit before marking complete.
+1. Sales
+2. Payments
+3. Inventory
+4. Orders
+5. Delivery
+6. Clients
+7. Spoilage
 
-## Source review checkpoint
-- Application `README.md` is still Laravel's stock README.
-- `routes/web.php` currently renders Reports as an Admin-only view with no Reports data endpoint.
-- `resources/js/supplier/reports.js` contains independent sample arrays and client-side PDF/Excel dependencies (jsPDF, jspdf-autotable, ExcelJS).
-- `app/Services/SalesPaymentService.php` and `app/Services/OrderService.php` already implement financial and fulfillment boundaries; reuse their semantics rather than creating competing financial definitions.
+The page loads a canonical server-generated snapshot from `GET /supplier/reports/data`. The frontend validates the snapshot before replacing the previously loaded data. Refresh is explicit; exports use the currently loaded snapshot rather than fetching a different dataset.
+
+### Main application files
+
+| Responsibility | File |
+|---|---|
+| Reports page | `resources/views/supplier/reports.blade.php` |
+| Reports frontend, validation, table, metrics, and exports | `resources/js/supplier/reports.js` |
+| Reports controller | `app/Http/Controllers/Supplier/ReportController.php` |
+| Read-only data aggregation | `app/Services/ReportService.php` |
+| Admin-only route definitions | `routes/web.php` |
+| Feature coverage | `tests/Feature/ReportBackendTest.php` |
+
+The controller returns JSON with private/no-store cache headers and `X-Content-Type-Options: nosniff`. The service independently checks that the actor is an active Admin who is not required to change their password. The route is also inside the Admin-only middleware group.
+
+## 2. Implemented report data rules
+
+### Sales
+
+- Rows come from persisted `SalesRecord` records, not payment confirmations or current order totals.
+- Gross sales use the stored sale total in integer cents.
+- Recorded refunds are aggregated against the sale's payment and subtracted from gross.
+- Refunds are shown against the original sale completion date, using the sale record's completion timestamp.
+- The service rejects refund totals greater than the recorded sale amount.
+
+### Payments
+
+- Rows come from `OrderPayment` records.
+- Original payment amounts remain visible after refunds.
+- Pending payments have zero verified collection.
+- Confirmed and Refunded payments retain the original verified amount; recorded refunds are shown separately and subtracted for net collection.
+- Payment dates use the original payment record timestamp. Refunds are not presented as a separate cash-period transaction in this report.
+- Amounts and aggregate calculations use integer cents and reject unsafe numeric totals.
+
+### Inventory
+
+- Physical on-hand quantity is aggregated from non-spoiled inventory batches.
+- Active reservations are reported separately.
+- Available quantity is on-hand less active reservations. Negative availability is preserved rather than clamped.
+- Stem and Bouquet units remain separate; the frontend calculates metrics by unit and does not combine unlike quantities.
+- Minimum stock and stock status are included.
+
+### Orders
+
+- Rows come from actual order records and display order ID, client name, order date, fulfillment method, current order status, and stored order total.
+- Order totals are not used as completed sales; the Sales report uses persisted Sales Records.
+
+### Delivery
+
+- Rows come from actual Delivery records associated with Delivery-method orders.
+- Pickup orders are excluded.
+- The report includes delivery ID, order, client, scheduled date, assigned personnel, and current delivery status.
+- The current report is a status snapshot, not a historical delivery-attempt or performance-period report.
+
+### Clients
+
+- Rows come from Client records whose linked user has the Client role.
+- Client identity is keyed by client ID, not display name.
+- The report displays current linked-user name, email, and active state.
+- Order count currently counts all orders associated with the client, regardless of order status.
+- Net purchases aggregate persisted completed sales less recorded refunds, keyed by client ID.
+
+### Spoilage
+
+- Rows come only from negative Stock-Out inventory movements whose metadata reason is `Spoilage`.
+- Forecasted risk or predicted spoilage is not counted as actual spoilage.
+- The report includes movement ID, recorded date, item, batch, unit, quantity, and remarks.
+- The unit is taken from the batch's receiving-unit snapshot and remains Stem or Bouquet.
+
+## 3. Frontend behavior
+
+The Reports frontend:
+
+- Fetches the authenticated endpoint with same-origin credentials.
+- Validates the full snapshot, required report arrays, row field types, integer-safe numeric values, sales/payment reconciliation, and supported stock units before accepting it.
+- Retains the previous snapshot if refresh fails after a successful load.
+- Displays loading and refresh-failure states.
+- Uses DataTables for searching, sorting, and page length.
+- Builds summary metrics from the selected report's rows.
+- Uses the same loaded snapshot for PDF, Excel, and Print exports.
+- Uses jsPDF, jsPDF-AutoTable, and ExcelJS for exports.
+
+The report definitions explain the meaning and limits of each dataset in the UI. In particular, the Payments report is not a cash-period statement, and the Delivery report is not a historical attempt-performance report.
+
+## 4. Feature test coverage in the application repository
+
+`tests/Feature/ReportBackendTest.php` creates a named in-memory SQLite connection and builds the required schema for isolated tests. It skips when `pdo_sqlite` is unavailable. The test file covers:
+
+- Empty datasets returning all seven report sources without invented rows or database writes.
+- Reconciliation of report rows with actual module records.
+- Gross, refund, and net sales calculations.
+- Pending, verified, and refunded payment calculations.
+- Stem/Bouquet separation, active reservations, and negative availability.
+- Delivery filtering and actual spoilage movement selection.
+- Client identity separation when display names match.
+- Historical sale totals remaining unchanged after current selling-price changes.
+- Asia/Manila date handling and attribution of refunds to the original sale date.
+- Admin-only service and route access, including inactive Admin and forced-password-change restrictions.
+- Read-only behavior by comparing database snapshots before and after report generation.
+
+The presence of these tests is verified from the repository source. Their execution status must be established by running the test suite in the target environment; this documentation update does not claim a test run.
+
+## 5. Known contract differences and follow-up review
+
+The following differences should remain visible until intentionally resolved:
+
+1. **Orders report payment state:** The earlier report contract called for payment state to appear independently from order status. The current service's Orders rows expose order status and fulfillment method but do not include a payment-status field. The frontend note describes the distinction conceptually, but the payload does not yet provide that field.
+2. **Client order count:** The earlier contract described associated order counts without explicitly defining inclusion. The current implementation counts every order for the client, including cancelled orders. Keep this definition explicit or revise it with an approved business decision.
+3. **Delivery reporting period:** The current Delivery report shows the scheduled date and current status. It does not calculate historical status transitions or actual delivery-attempt performance.
+4. **Payments period interpretation:** Refund totals are shown against the original recorded payment row. This is a cumulative-to-date view, not a period cash-flow statement.
+5. **Post-fulfillment refunds:** The report reflects recorded financial refunds. It does not itself restore inventory or create compensating inventory movements; that behavior belongs to the operational refund/inventory workflow.
+
+Do not silently change these definitions while making UI or report enhancements. Confirm the intended business rule, update the service and tests, then update this document.
+
+## 6. Maintenance and verification
+
+When changing Reports:
+
+1. Inspect the current migrations, models, service, controller, routes, Blade view, and frontend before editing.
+2. Keep the endpoint read-only and Admin-only. Do not expose credentials or private user fields.
+3. Preserve integer-cent calculations and reject unsafe totals rather than relying on floating-point currency arithmetic.
+4. Preserve one-snapshot consistency across the table, summary metrics, PDF, Excel, and Print.
+5. Keep actual spoilage movements separate from predictions and keep Stem/Bouquet quantities separate.
+6. Add or update isolated feature tests for each changed business rule.
+7. Run the relevant PHP tests and frontend build in the application environment, and record actual command results.
+8. Update this reference and the current project progress/changelog only after the implementation change is accepted.
+
+## 7. Historical planning note
+
+This document was originally prepared on 2026-11-07 as a source-review and implementation plan. The plan has since been superseded by the implementation described above. The original proposed sequence is retained here as maintenance guidance, not as a statement that the backend is still unimplemented.
