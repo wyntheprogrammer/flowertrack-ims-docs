@@ -563,6 +563,8 @@ In one FlowerTrack development setup, this error was resolved because **two XAMP
 
 ## Related project documentation
 
+> **Single setup guide:** This document is the only installation and environment-setup guide for FlowerTrack IMS. Do not look for or create separate per-module backend setup guides. Module-specific business behavior, responsibilities, and architecture belong in the reference documents below; current PHP, Blade, JavaScript, migration, and test files belong in the [FlowerTrack application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). Follow the current application repository rather than copying old file-replacement instructions from historical project notes.
+
 - [Project README](../README.md)
 - [AI Context](AI_CONTEXT.md)
 - [Technology Stack and References](TECHNOLOGY_STACK_AND_REFERENCES.md)
