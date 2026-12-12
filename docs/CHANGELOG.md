@@ -1,3 +1,14 @@
+## Documentation and repository baseline reconciliation — 2026-12-12
+
+- Rewrote `PROJECT_OVERVIEW.md` to describe the committed Laravel application, its Admin/Supplier, Client, and Delivery Personnel workflows, current technology baseline, and known acceptance gaps.
+- Corrected `BUSINESS_LOGIC.md` and `DAILY_OBSERVATIONS.md` to state that inventory reservations are created transactionally when a Pending order is placed; Admin confirmation does not create the initial reservation.
+- Reconciled daily-observation wording with the current schema, which has no batch or observation harvest-date/expiry-date columns.
+- Updated `SETUP_GUIDE.md` to use the committed npm lockfile for Reports dependencies and to distinguish the current observation workflow from older Spoilage checkpoints.
+- Added a current-status preface to `UI_UX_GUIDELINES.md`, clarifying that dated “Next” and “deferred” notes are historical and that the Client storefront exists in the current application.
+- Updated `AI_CONTEXT.md` and `DEVELOPMENT_PROGRESS.md` with the corrected reservation timing and setup guidance.
+- Updated application `AGENTS.md` and `CLAUDE.md` to state the Composer PHP constraint `^8.3` instead of the stale PHP 8.5 claim.
+- No application runtime code, database migrations, dependencies, or business behavior were changed. No new test execution or browser acceptance is claimed.
+
 # Changelog
 
 ## Documentation structure consolidation — 2026-12-12
