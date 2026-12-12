@@ -1,5 +1,8 @@
 # FlowerTrack — User Management: full replacement code
 
+> **Historical code snapshot — not the current source of truth.**
+> Prepared 2026-11-07 against application checkpoint `43695bf`. This document is retained as an implementation-history/reference package; its code and installation instructions may no longer match the current application repository. Do not copy these files over the current project or run old migrations/dependency instructions without comparing them with the current application `main` branch first. For current behavior and approved rules, use `SYSTEM_ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `BUSINESS_LOGIC.md`, `MODULES.md`, and the current application repository.
+
 Each section below is one complete file. Create or replace the matching project path and copy only its code block. No migration is required.
 
 Prepared against application checkpoint `43695bf`. PHP tests and owner browser acceptance remain pending.
