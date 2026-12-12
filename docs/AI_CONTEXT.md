@@ -1,5 +1,71 @@
 # AI Context — FlowerTrack IMS
 
+## Current project context — 2026-12-12
+
+This section is the current orientation point for AI-assisted work. The dated entries that follow are retained as project history. Do not treat an older entry's “Next” instruction, pending status, or prototype behavior as current without checking the latest documentation and application source.
+
+### Current documentation baseline
+
+The docs repository has been reconciled against the application repository's committed migrations, code, routes and current approved business rules. Use these documents as the starting references:
+
+- [Database schema](DATABASE_SCHEMA.md) — schema represented by committed migrations; migrations remain authoritative when investigating an exact column or relationship.
+- [Business logic](BUSINESS_LOGIC.md) — current approved operational rules and known implementation discrepancies.
+- [System architecture](SYSTEM_ARCHITECTURE.md) — current application structure and integrations.
+- [Requirements](REQUIREMENTS.md) — current implementation baseline plus retained historical requirements and decisions.
+- [Modules](MODULES.md) — current module and route map, with historical specifications retained.
+- [Workflows](WORKFLOWS.md) — current end-to-end business workflows.
+- [Development plan](DEVELOPMENT_PLAN.md) — prioritized remaining work and deferred scope.
+
+When sources disagree, inspect the current application code and migrations. Treat dated UI prototypes, full-code snapshots, and earlier progress notes as historical unless verified against current `main`.
+
+### Current application baseline
+
+- Application repository: [wyntheprogrammer/flowertrack-ims](https://github.com/wyntheprogrammer/flowertrack-ims), branch `main`.
+- Documentation repository: [wyntheprogrammer/flowertrack-ims-docs](https://github.com/wyntheprogrammer/flowertrack-ims-docs), branch `main`.
+- Application is Laravel 13; `composer.json` declares PHP `^8.3` and Laravel Framework `^13.17`. The owner's previously confirmed local stack was PHP 8.3.36 with XAMPP/MariaDB 10.11.16. Confirm the actual runtime and installed package versions on the target device before relying on them.
+- Supplier/Admin operational modules and the Client storefront routes/backend are represented in the current codebase. Do not infer that every end-to-end browser acceptance, deployment, or real-world forecasting evaluation is complete merely because a module or route exists.
+- Spoilage forecasting runs through the local Python process/JSON integration; it is not a separate network microservice. Browser-triggered automatic refresh is not a queue worker or periodic scheduler.
+- The final database schema no longer includes batch `harvest_date` or `expiry_date` columns, nor a daily-observation `harvest_date` column. Do not reintroduce old prototype fields or freshness/expiry workflows without an explicitly approved schema change.
+- Product types include loose Stems and supplier-made finished Bouquets. No bouquet assembly/BOM or component-stem deduction is approved.
+
+### Business rules that must not regress
+
+- Inventory is reserved when appropriate, but physical stock is deducted only after actual pickup collection or successful delivery. Order placement, payment confirmation, Processing, Ready for Pickup, and Out for Delivery are not stock-out events.
+- Repeated fulfillment completion must not deduct stock twice.
+- An order requires one exact full payment. Do not implement partial, split, installment, underpaid, or overpaid payments unless the owner explicitly changes the approved rule.
+- Cancellation/refund and post-fulfillment stock restoration must follow the current [business logic](BUSINESS_LOGIC.md); do not assume the existing implementation fully covers every approved outcome.
+- Delivery fees use the database-backed setting and the order's stored fee snapshot.
+- Predictions are not actual spoilage events. Only recorded spoilage movements count as actual spoilage; unsupported or stale forecasts must not be interpreted as zero risk.
+
+### Known implementation discrepancies and acceptance boundaries
+
+The following are documented gaps, not permission to silently change scope:
+
+1. **Pickup stock-out timing:** `OrderService::completePaidOrder()` has been documented as allowing pickup completion at statuses earlier than actual customer collection. Review and correct this so stock is deducted only after collection, with idempotency preserved.
+2. **Refund after stock-out:** `SalesPaymentService::refund()` does not automatically create a compensating inventory movement after stock has already been issued. Define and test the approved restoration behavior before changing it.
+3. **Automatic spoilage refresh:** service-level tests and a successful build do not alone prove all real MySQL/browser flows. Preserve the documented acceptance boundary and verify unchanged reloads, changed inputs and unavailable forecasts in a real browser when that work is undertaken.
+4. **Forecast validity:** synthetic presentation history is not real-world validation. Do not claim model accuracy from fixtures or promise a target accuracy without a defensible held-out evaluation.
+5. **Release readiness:** hosting, production Python/runtime configuration, cache/timeout behavior, backup/restore, security review and final end-to-end acceptance remain separate release concerns.
+
+See [Business Logic](BUSINESS_LOGIC.md), [Requirements](REQUIREMENTS.md), and [Development Plan](DEVELOPMENT_PLAN.md) for the detailed status and priority.
+
+### AI instruction-file discrepancy
+
+The application repository's generated `AGENTS.md` and `CLAUDE.md` currently state that the project runs on PHP 8.5. That statement conflicts with the committed `composer.json` requirement `php: ^8.3` and the previously confirmed local PHP 8.3.36 environment. Treat the generated PHP 8.5 statement as stale; use `composer.json`, `composer.lock`, and the actual `php -v` output as the authorities. These application-repository instruction files were reviewed but were not changed as part of this documentation-only update.
+
+### Documentation maintenance rules
+
+- Preserve useful dated history, but clearly distinguish it from the current baseline.
+- Before editing application code, inspect the current implementation, migrations, routes, tests, and applicable repository-specific AI rules. Do not rely solely on this context file.
+- Do not revive prototype-only filters, fields, buttons, payment rules, or stock deduction behavior that later approved checkpoints removed.
+- Keep module CSS and JavaScript separate when working on Supplier UI; use the completed Flower Management UI as the established visual reference.
+- Update the relevant documentation after an approved implementation milestone, and record the exact application commit and verification evidence only when supplied or independently verified.
+- This entry is a documentation orientation update; it does not implement application fixes, change application-repository files, or claim new test execution.
+
+---
+
+# AI Context — FlowerTrack IMS
+
 ## Client storefront checkpoint — 2026-11-20
 
 The storefront is published through checkout review. Earlier entries describing empty Client views are historical. Confirm customer authentication and order ownership before connecting personal records or order submission. [Published scope and test results](DEVELOPMENT_PROGRESS.md#client-storefront-published--2026-11-20)
