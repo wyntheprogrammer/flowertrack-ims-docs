@@ -592,7 +592,7 @@ npm run build
 
 If the dependencies have already been installed successfully and no frontend packages changed, rerun only `npm run build` after frontend edits. Use `npm install` only when intentionally changing the dependency manifest/lockfile, not as a module-specific setup step.
 
-Commit both `package.json` and `package-lock.json` with the Reports implementation. On a fresh checkout where these dependencies are already committed, use `npm ci` followed by `npm run build`; there is no need to reinstall them individually.
+The current application already commits both `package.json` and `package-lock.json` with these dependencies. If a future approved change modifies frontend dependencies, update and commit both files together. On a fresh checkout, use `npm ci` followed by `npm run build`; there is no need to install Reports packages individually.
 
 If Vite reports a failed/unresolved import for one of these packages, run the install command above from the application root and rebuild. Do not mark the package external merely to suppress the error; the report code needs the dependency bundled for browser exports. Package versions should follow the application's committed lockfile; none are asserted by this guide.
 
