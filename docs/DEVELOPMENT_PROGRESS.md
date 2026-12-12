@@ -74,7 +74,7 @@ The following documentation-repository updates were completed in the current seq
 - `docs/SYSTEM_ARCHITECTURE.md` — updated the application architecture and runtime integration.
 - `docs/REQUIREMENTS.md`, `docs/MODULES.md`, `docs/WORKFLOWS.md`, and `docs/DEVELOPMENT_PLAN.md` — updated current baselines while retaining historical requirements where appropriate.
 - `docs/AI_CONTEXT.md` and the docs repository `README.md` — updated project context and documentation navigation.
-- Four full-code reference documents — labeled as historical snapshots without rewriting their captured code.
+- Four duplicated full-code snapshots were removed from the docs repository; the application repository remains the canonical location for source code.
 - `docs/TECHNOLOGY_STACK_AND_REFERENCES.md` — reconciled framework, dependency, and forecasting technology descriptions.
 - `docs/REPORTS_BACKEND_PLAN.md` — updated the former Reports implementation plan to reflect the implemented endpoint, seven datasets, frontend behavior, tests, and known contract differences.
 
@@ -298,7 +298,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 - Owner confirmed Dashboard working against the actual MySQL database and requested proceeding. Initial optimize:clear failure was a refused connection on 127.0.0.1:3306 during database-cache clearing; owner subsequently reported working. Do not attribute that environment connectivity error to failed Dashboard tests.
 - Owner supplied dedicated Dashboard results: **9 passed / 130 assertions**. Production Vite build succeeded in 4.68 seconds, with previously known unresolved runtime image references and large-chunk warnings. These warnings were not fixed.
 - Owner supplied final full regression output: **98 passed / 1,377 assertions**, duration 14.18 seconds. This includes Audit, Dashboard and all existing suites; results were run by owner, not assistant-local PHP.
-- Dashboard implementation and definitions remain in [setup](DASHBOARD_BACKEND_SETUP.md) and [whole code](DASHBOARD_BACKEND_FULL_CODE.md): real business tables, separate inventory units, available-based low-stock count, Pending-only orders, completed net sales, gross item ranking from snapshots, privacy-safe business activity and role-aware shell.
+- Dashboard implementation and definitions are documented in [setup](DASHBOARD_BACKEND_SETUP.md) ; current source code is in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main): real business tables, separate inventory units, available-based low-stock count, Pending-only orders, completed net sales, gross item ranking from snapshots, privacy-safe business activity and role-aware shell.
 - Application commit/push is **pending**; latest confirmed app checkpoint remains `0ed6c7f` (Audit). Do not fabricate a Dashboard commit SHA.
 - Owner status contains exactly nine Dashboard-related files: modified app.css, supplier/shell.js, layouts/supplier.blade.php, supplier/dashboard.blade.php, routes/web.php; new DashboardController, DashboardService, dashboard.css, DashboardBackendTest. Provide targeted staging for these only.
 - Unrelated deleted `resources/views/supplier/sales-payment.blade.php` and untracked `tatus` remain excluded. Do not delete, restore, or stage them implicitly.
@@ -308,7 +308,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 ## Supplier Dashboard package prepared — 2026-11-11
 
 - Reviewed pushed app baseline `0ed6c7f`: Dashboard cards/products/activity and shell chart were seeded examples; shared account label and notification count were hardcoded. Audit remains the latest confirmed app push (89 tests / 1,247 assertions before Dashboard changes).
-- Full nine-file Dashboard package: [setup](DASHBOARD_BACKEND_SETUP.md) and [whole-file code](DASHBOARD_BACKEND_FULL_CODE.md). No migration or npm dependency change. Assistant has changed/pushed docs only; application installation, tests/build and acceptance are **pending**.
+- Historical nine-file Dashboard installation checklist: [setup notes](DASHBOARD_BACKEND_SETUP.md). The current implementation is maintained in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). No migration or npm dependency change. Assistant has changed/pushed docs only; application installation, tests/build and acceptance are **pending**.
 - Uses separate Stem/Bouquet on-hand totals, active-item low-stock from available quantities, Pending-only order count, all-time completed-sales net of linked refunds, gross completed-item ranking using saved order prices, and safe operational history from Orders/Inventory/Sales (not Admin audit/security history).
 - Replaces the sample period chart with a current-stock chart and unit selector. Removes fabricated percentage changes; no historical inventory or ML predictions are invented. Existing dashboard visual classes are retained with scoped CSS.
 - Shared layout shows actual account name/role, hides Admin-only navigation for Supplier, and shows snapshot alert counts on Dashboard; other pages link to Dashboard for counts. No push/polling notification backend is claimed.
@@ -335,7 +335,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 - Implementation: append-only AuditEvent model; safe scalar previous/new values; same-connection transactional model observer writes; Admin-only database table/search/sort/pagination/date/module/user/action/result filters; filtered export dataset; authentication subscriber; rejected-request middleware and exception hook with deduplication. Password/hash/token/path/raw-body values are excluded.
 - OrderService cancellation now saves each released hold, and editable item replacement deletes each old model, enabling observer history inside the existing order transaction.
 - Audit migration already ran: `2026_11_10_132243_create_audit_events_table.php`. Do not generate another. Model guards do not protect against privileged direct SQL; no historical events are fabricated.
-- Whole dedicated test file and setup: [AUDIT_BACKEND_TESTS.md](AUDIT_BACKEND_TESTS.md). Manual browser PDF/Excel/Print rendering acceptance has not yet been explicitly reported; backend export selection tests passed.
+- Audit test coverage and historical verification summary: [AUDIT_BACKEND_TESTS.md](AUDIT_BACKEND_TESTS.md); the executable test file is maintained in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/blob/main/tests/Feature/AuditBackendTest.php). Manual browser PDF/Excel/Print rendering acceptance has not yet been explicitly reported; backend export selection tests passed.
 - Application commit/push is **pending**. Latest confirmed prior app commit remains `0457270` (Reports). Do not invent an Audit commit SHA.
 - Stage only the Audit-related files shown in the owner status, including `resources/css/supplier/audit-trail.css`, OrderService, provider/bootstrap/routes, and the new Audit files/test. Exclude unrelated deleted `resources/views/supplier/sales-payment.blade.php` and untracked `tatus`.
 - Next: owner reviews staged Audit changes, commits/pushes app, supplies HEAD/origin confirmation; record confirmed SHA. Browser export check remains outstanding until owner reports it.
@@ -361,7 +361,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 ## Reports backend package completed for installation — 2026-11-10
 
 - Resumed this chat and reread current repository/docs. App ReportService.php is not yet pushed; Reports JS and routes still match the 8e2ec1b baseline. Do not overwrite a different local uncommitted candidate without reviewing its diff.
-- Six full replacement files are supplied in [Reports setup](REPORT_BACKEND_SETUP.md) and [full code](REPORT_BACKEND_FULL_CODE.md): ReportService, ReportController, Reports JS/Blade, routes and ReportBackendTest. No migration, model, CSS or npm dependency change.
+- Six full replacement files are supplied in [Reports setup](REPORT_BACKEND_SETUP.md) ; current source code is in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main): ReportService, ReportController, Reports JS/Blade, routes and ReportBackendTest. No migration, model, CSS or npm dependency change.
 - Seven real Admin-only read-only report sources: Sales, Payments, Inventory, Orders, Delivery, Clients and actual Spoilage movements. Refunds-to-date restate original completed-sale days; payments separately retain verified gross/refund/net; client aggregates use stable IDs; negative availability and separate Stem/Bouquet units are preserved.
 - PDF/Excel/Print use all searched rows across pages from the same loaded snapshot, with generation time and reporting definitions. Refresh preserves old data on failure; numeric precision and escaping are checked.
 - Completed the previously incomplete PHP test draft. Nine isolated ReportBackendTest cases now cover all seven datasets, no writes, stable identities, unchanged price snapshots, payment/stock separation, actual spoilage, negative availability, Philippine dates and Admin/session access.
@@ -388,7 +388,7 @@ Recommended next implementation: **trustworthy completed-day observation collect
 
 ## Sales & Payments backend package prepared — 2026-11-07
 
-- Complete 15-file implementation prepared against application checkpoint 9556331. [Setup](SALES_BACKEND_SETUP.md) and [full replacement code](SALES_BACKEND_FULL_CODE.md) are available for reliable browser viewing. Owner installation, PHP tests, browser acceptance and application push are pending.
+- Complete 15-file implementation prepared against application checkpoint 9556331. [historical setup notes](SALES_BACKEND_SETUP.md) are retained for context; current implementation is maintained in the [application repository](https://github.com/wyntheprogrammer/flowertrack-ims/tree/main). Owner installation, PHP tests, browser acceptance and application push are pending.
 - New migration 2026_11_07_090000_create_finance_tables.php adds finance_operations (atomic actor-bound UUID replay and durable per-method normalized reference uniqueness) and append-only payment_refunds. Existing flower_prices, order_payments and immutable sales_records remain.
 - Admin/Supplier selling-price management, one full Pending payment per eligible non-cancelled order, manual receipt confirmation, Admin-only bounded partial/full refunds, financial history and actual Sales UI integration are supplied with all six routes.
 - Payment, confirmation and refund never alter inventory/reservations/fulfillment or create/delete Sales Records. Existing price and commercial snapshots remain immutable. No partial installments or additional payments; no new Paid-before-Completion gate.
@@ -406,11 +406,11 @@ Recommended next implementation: **trustworthy completed-day observation collect
 
 ## User Management installation checkpoint; Sales & Payments next — 2026-11-07
 
-- Owner reported "done next module" after receiving the complete code via docs/USER_BACKEND_FULL_CODE.md and supplied Git status showing the expected 21 User Management/security/personnel integration files.
+- Owner reported "done next module" after receiving the historical implementation package via https://github.com/wyntheprogrammer/flowertrack-ims/tree/main and supplied Git status showing the expected 21 User Management/security/personnel integration files.
 - Save this as an installation checkpoint. No explicit owner PHP test output/count or final personnel/Delivery browser acceptance was provided in this handoff; do not invent passed results or mark Delivery acceptance verified.
 - Targeted application commit/push commands are being supplied; User Management application push is not yet confirmed. Last confirmed application push remains 43695bf (Delivery checkpoint).
 - Next module requested: Sales & Payments backend. Reuse existing flower_prices, order_payments and sales_records foundations. Preserve single-full-payment recording, independent payment/order status, server-owned exact-cent prices, no stock deduction on payment, and actual fulfillment-only once-only stock issue.
-- Retain complete module implementations with tests and full-file replacements, concise step-by-step installation and explanations. Use GitHub-readable full-code documentation when chat source-file previews fail.
+- Keep complete application source files and executable tests in the application repository only. Keep the docs repository focused on architecture, business rules, setup guidance, workflows, and concise verification summaries; link to current application files instead of copying them.
 
 ## User Management backend package prepared — 2026-11-07
 
