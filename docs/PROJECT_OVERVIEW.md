@@ -1,6 +1,8 @@
 # Project Overview
 
-**Last updated:** 2026-11-01
+**Last updated:** 2026-12-12  
+**Application baseline:** [FlowerTrack IMS](https://github.com/wyntheprogrammer/flowertrack-ims), `main`  
+**Documentation baseline:** [FlowerTrack IMS Documentation](https://github.com/wyntheprogrammer/flowertrack-ims-docs), `main`
 
 ## Project name
 
@@ -8,43 +10,61 @@
 
 ## Purpose
 
-FlowerTrack IMS is planned as a web application for managing flower-shop operations through a Supplier/Admin management interface and a separate Client ecommerce-style interface.
+FlowerTrack IMS is a Laravel web application for managing flower-shop operations. It provides operational tools for Admin/Supplier staff, a separate Client storefront, and delivery-personnel workflows.
 
-The system is expected to support flower information, inventory, batch tracking, spoilage-risk prediction, customers, orders, deliveries, sales, payments, reports, user access, and audit activities.
+The application is implemented beyond the original UI-planning stage. The current codebase includes catalog and inventory management, batches, spoilage observations and forecasting, clients, orders, delivery, sales and payments, reports, user access, audit history, and customer-facing shopping workflows.
 
-## Main user-facing areas
+## User-facing areas and roles
 
-### Supplier/Admin Panel
+### Admin and Supplier
 
-A management-oriented interface for staff and administrators. It contains the 12 modules listed in `MODULES.md`.
+The operational panel supports dashboard monitoring and the management of flowers, inventory, batches, spoilage, clients, orders, deliveries, sales/payments, reports, users, and audit records. Exact route and role boundaries are maintained in [Modules](MODULES.md) and enforced by application authorization.
 
-### Client Panel
+### Client storefront
 
-A separate online-shop-style interface for customers. Its planned navigation is:
-- Dashboard
-- Flower Catalog
-- Shopping Cart
-- My Orders
-- Order Tracking
-- My Payments
-- My Profile
+The Client experience is a separate ecommerce-style storefront. Current routes cover catalog browsing and product details, sign-in, cart, checkout/order submission, order confirmation and history, order tracking, payment history, and profile workflows.
 
-The Client Panel must not simply reuse the Supplier/Admin dashboard layout.
+### Delivery Personnel
 
-## Platform
+Authorized delivery personnel have a separate assigned-delivery workflow for viewing deliveries, accessing delivery proof where permitted, and recording delivery actions. They do not receive unrestricted Supplier/Admin operational access.
 
-- Web application.
-- Desktop-first, responsive design direction.
-- Exact supported browsers, minimum screen sizes, hosting, and deployment target are still to be decided.
+## Platform and technology
 
-## Development philosophy
+- Laravel 13 application; `composer.json` declares PHP `^8.3` and Laravel Framework `^13.17`.
+- Blade, JavaScript, CSS, Vite, and the project's declared npm dependencies provide the web interface and frontend build.
+- MariaDB/MySQL is the supported local database path documented for the XAMPP Windows setup.
+- Python forecasting is invoked by Laravel through a local process/JSON integration. It is not a separate network microservice.
+- The application uses Asia/Manila business dates for daily batch observations and activity-triggered catch-up.
 
-- Teach and implement step by step.
-- Complete and review the UI before backend development.
-- Maintain project knowledge in this documentation repository.
-- Keep the actual application source code in a separate repository.
-- Record meaningful decisions and progress with dates.
+Check the committed dependency manifests and actual installed runtime on the target device; historical local version numbers are not deployment guarantees.
 
-## Scope boundaries
+## Core business boundaries
 
-This overview records the currently known scope only. Detailed flower attributes, batch rules, stock calculations, order lifecycle, payment methods, delivery rules, and spoilage prediction method remain subject to requirements gathering.
+- Product types are loose **Stems** and supplier-made finished **Bouquets**. Bouquet sales deduct finished bouquet stock; no component-stem BOM or in-house assembly is implied.
+- Orders start Pending. The current application creates inventory reservations during order placement. Reservations reduce available-to-allocate stock but do not reduce physical On-Hand.
+- Physical stock is issued only on actual pickup completion or successful delivery, not merely on order placement, payment, preparation, or dispatch.
+- Each order accepts one exact full payment; partial, split, installment, underpaid, and overpaid payments are not supported.
+- Delivery fees are database-configured and the fee used is snapshotted on each order.
+- Actual spoilage is recorded as an inventory Stock-Out movement. Forecasts are advisory and never deduct stock or mark a batch spoiled automatically.
+- Current inventory-batch and daily-observation schemas do not contain harvest-date or expiry-date columns.
+
+See [Business Logic](BUSINESS_LOGIC.md) for the complete approved rules and known code discrepancies.
+
+## Scope and acceptance boundaries
+
+The committed application contains the workflows described in [Modules](MODULES.md), but code presence alone does not prove every browser flow, real-world forecasting result, or production deployment has been accepted.
+
+Known application gaps include:
+1. Pickup stock-out can occur too early when a paid pickup order is completed before actual collection is confirmed.
+2. A refund after stock-out does not automatically create a compensating inventory-restoration movement.
+3. Remaining browser acceptance, real-data forecasting evaluation, and deployment/release readiness must be verified separately.
+
+These are documented as gaps, not as approved changes to the business rules. Consult [Development Plan](DEVELOPMENT_PLAN.md) for prioritized remaining work.
+
+## Development and documentation approach
+
+- Treat application `main`, committed migrations, routes, services, and tests as the authority for implemented behavior.
+- Treat approved business rules as the authority for intended behavior when the code has a known defect; document the discrepancy rather than redefining the rule to match the defect.
+- Keep executable PHP, Blade, JavaScript, migrations, and tests in the application repository. Keep project explanations, requirements, architecture, workflows, setup instructions, and progress history in this documentation repository.
+- Use [SETUP_GUIDE.md](SETUP_GUIDE.md) as the single whole-application installation and environment setup guide.
+- Preserve useful dated decisions as history, but do not mistake historical prototype notes or old “next task” entries for current status.
