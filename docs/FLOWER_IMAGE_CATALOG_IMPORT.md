@@ -31,11 +31,34 @@ The archive is a local import asset and is intentionally not committed to Git be
 
 The command supports two modes:
 
-- **Normal import:** Matches by normalized product name **and** category. A unique match receives the catalog image and category while retaining its code, product type, minimum stock, description, status, price and inventory. A missing match creates an Active `Bouquet` with minimum stock 1 and a generated description/code. Ambiguous matches are skipped.
-- **Safe catalog replacement (`--replace-existing`):** Re-matches only products previously imported into `flowers/catalog/`, allowing repeat runs without duplicate catalog rows. New catalog rows are initially Inactive. Only after every manifest image has been stored successfully and there are no missing, ambiguous or failed items does the command atomically mark all existing flower products Inactive and activate the products represented by the 694-image archive. Legacy rows are retained, not deleted, so restrictive foreign-key relationships and historical order/inventory records remain intact.
-- In replacement mode, a failed or incomplete import does **not** retire existing products or activate the incomplete catalog. Newly inserted rows remain Inactive and can be reconciled by rerunning the same replacement command.
-- No selling price, inventory batch, stock movement, or reservation is created. Set prices through Sales and Payment Management and receive stock through Inventory Management.
-- All newly created catalog products use product type `Bouquet`. Existing historical product types and linked records are not rewritten.
+- **Normal import:** Matches by normalized product name and category. A unique match receives the catalog image and category while retaining its code, product type, minimum stock, description, status, price and inventory. A missing match creates an Active `Bouquet` product.
+- **Full catalog replacement (`--replace-existing`):** Imports the 694 products as Bouquets, using the adjusted archive as the source of truth. Products previously imported into `flowers/catalog/` are re-matched so reruns do not create duplicates. New rows are initially Inactive. Once every image is imported successfully with no missing, ambiguous or failed items, the command activates the new catalog and replaces old catalog records:
+  - Legacy products with no order, inventory, reservation, movement, batch-observation, or finance-operation references are deleted, along with their old selling-price and unit-setting rows.
+  - Legacy products referenced by historical transactions or inventory ledgers are retained as Inactive. Their records are not deleted because FlowerTrack uses restrictive foreign keys and preserves immutable transaction/inventory history.
+  - Existing imported catalog products not present in the current archive are treated as legacy products under the same rule.
+- If the import is incomplete, the replacement is not finalized. Existing catalog products remain available; new rows remain Inactive. Rerun the same replacement command after resolving the reported issue.
+
+### Sample selling prices and opening inventory
+
+In replacement mode, missing selling prices and opening inventory are populated with illustrative demo values:
+
+| Category | Sample price per Bouquet |
+|---|---:|
+| Roses | ₱650.00 |
+| Mixed Flowers | ₱900.00 |
+| Lilies | ₱750.00 |
+| Tulips | ₱700.00 |
+| Sunflowers | ₱600.00 |
+| Gerberas | ₱600.00 |
+| Orchids | ₱1,000.00 |
+| Fillers | ₱450.00 |
+| Chrysanthemums | ₱700.00 |
+| Hydrangeas | ₱800.00 |
+| Others | ₱650.00 |
+
+Each new catalog product receives **10 Bouquets** of sample opening stock, recorded as a real inventory batch and Stock-In ledger operation. New products use a minimum-stock threshold of 3. Existing prices and stock on previously imported catalog products are not overwritten; missing values are added only.
+
+**These are synthetic starting values, not verified supplier costs or recommended retail prices.** Review and replace them with actual business prices and physically counted stock before accepting customer orders. The import does not create sales, orders, payments, or customer transactions.
 
 The catalog's public images use `storage/app/public/flowers/catalog` and the existing public storage disk. The Supplier table and Client product-card/detail views already render `image_path`; Client catalog categories are loaded dynamically from active database products.
 
@@ -43,13 +66,13 @@ The catalog's public images use `storage/app/public/flowers/catalog` and the exi
 
 First confirm that PHP's ZIP extension is enabled and that the local `.env` points to the intended FlowerTrack database. Back up the local database before the first real import.
 
-Preview the full replacement without database or storage changes:
+Preview the replacement without database or storage changes:
 
 ```powershell
 php artisan flowers:import-catalog "C:\path\to\FlowerTrack-Catalog-Bouquet-Mixed-Adjusted.zip" --dry-run --replace-existing
 ```
 
-Review the counts. On the first run, the preview should report 694 catalog products to create, zero missing images, zero ambiguous matches and zero failures. It also reports how many currently Active products would be retired after a successful import.
+Review the counts. On the first run, the preview should report 694 products to create, zero missing images, zero ambiguous matches and zero failures. It also reports how many existing products can be deleted and how many must be retained for historical references.
 
 Then run the actual replacement:
 
@@ -63,8 +86,8 @@ Replace the archive path with its actual location. Do not use `migrate:fresh` fo
 ## Verification
 
 1. Confirm the command summary reports 694 processed manifest images, with no missing images, ambiguous matches, or failures.
-2. In replacement mode, check that all 694 catalog rows have `product_type = 'Bouquet'`, `status = 'Active'`, and a non-null `image_path`; newly created rows have `minimum_stock = 1`.
-3. Confirm the previous products are retained with `status = 'Inactive'` and their historical price, inventory and order relationships remain intact.
+2. In replacement mode, check that all 694 catalog rows have `product_type = 'Bouquet'`, `status = 'Active'`, a non-null `image_path`, a selling-price row, and an opening stock batch with 10 Bouquets for newly created products.
+3. Confirm unreferenced legacy products were deleted, while products with historical order/inventory references remain `Inactive` and their linked history is intact.
 4. Open Supplier → Flower Management and confirm image thumbnails appear.
 5. Open the Client catalog and a product detail page and confirm the imported image appears.
 6. Confirm products without configured selling prices or stock remain accurately shown as unavailable/out of stock; do not invent prices or quantities.
