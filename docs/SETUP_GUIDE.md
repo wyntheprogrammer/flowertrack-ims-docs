@@ -8,7 +8,7 @@ Late changes invalidate derived history and rewind the checkpoint; a revision pr
 
 **Approved checkpoint:** [`bb8d9bb`](https://github.com/wyntheprogrammer/flowertrack-ims/commit/bb8d9bbbc989e8069587e78fefc364286c4fe468) is published on application main after Wyn's review/approval. Agent-run full regression: **137 passed / 1,760 assertions**; activity observation suite: **28 passed / 239 assertions**. No periodic observation scheduler remains; the prior local Windows task is disabled. This section supersedes older collector-only and timer-based descriptions below.
 
-**Last updated:** 2026-11-28  
+**Last updated:** 2026-12-12  
 **Purpose:** Prepare a new Windows computer for FlowerTrack IMS development, including official installer links, installation steps, PHP configuration, and verification.
 
 This guide is for the Laravel application. The documentation repository and application repository are separate:
@@ -574,11 +574,13 @@ In one FlowerTrack development setup, this error was resolved because **two XAMP
 
 ## Reports PDF and Excel export dependencies
 
-From Windows CMD in the application directory, install the Reports export packages before building the frontend:
+The Reports export packages are declared in the application's `package.json` and pinned by `package-lock.json`. They are installed with the rest of the frontend dependencies; do not install them separately or change dependency versions just to set up Reports.
+
+From the application directory, use the standard lockfile-based setup and production build:
 
 ```bat
 cd /d C:\xampp\htdocs\FlowerTrack
-npm install jspdf jspdf-autotable exceljs
+npm ci
 npm run build
 ```
 
@@ -587,6 +589,8 @@ npm run build
 | `jspdf` | Generate PDF reports in the browser |
 | `jspdf-autotable` | Render paginated report tables inside the PDF |
 | `exceljs` | Generate actual Excel `.xlsx` workbooks |
+
+If the dependencies have already been installed successfully and no frontend packages changed, rerun only `npm run build` after frontend edits. Use `npm install` only when intentionally changing the dependency manifest/lockfile, not as a module-specific setup step.
 
 Commit both `package.json` and `package-lock.json` with the Reports implementation. On a fresh checkout where these dependencies are already committed, use `npm ci` followed by `npm run build`; there is no need to reinstall them individually.
 
@@ -707,7 +711,7 @@ Do not download or import the older `FlowerTrack_Presentation_Database.zip` for 
 - Missing Python executable/import: create .venv on this device and install requirements using that exact executable.
 - Failed health/self-test: resolve it before relying on forecasts. InsufficientData is a legitimate lack-of-history result, not Low risk.
 - Git does not store the local database or .venv. Store code/config/migrations/requirements in Git and keep private database backups separately.
-- Checkpoint `46e4145` now includes the Spoilage page API and automatic browser-triggered refresh. The initial engine-only scope of `53251a5` is historical. A completed-day observation collector and daily scheduler are still separate work; do not fabricate missing history.
+- Historical checkpoint note: commit `46e4145` records the earlier Spoilage page API and browser-triggered refresh milestone. The later approved `bb8d9bb` checkpoint added live daily observations and login/logout catch-up. The current workflow has no periodic scheduler; see [Daily Observations](DAILY_OBSERVATIONS.md) and the current sections at the top of this guide.
 
 
 
