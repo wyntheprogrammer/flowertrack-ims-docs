@@ -1,3 +1,9 @@
+## Presentation setup and daily forecasting — 2026-12-24
+
+- Separated safe updates, empty database setup, restoration and destructive reset. Updated logins, optional image installation and forecast commands.
+- Documented shared primary stems, three December migrations, movement-driven gap handling and eligible current-day drafts.
+- Updated dashboard, avatar and transaction notification guidance. Earlier entries remain historical.
+
 ## Documentation and repository baseline reconciliation — 2026-12-12
 
 - Rewrote `PROJECT_OVERVIEW.md` to describe the committed Laravel application, its Admin/Supplier, Client, and Delivery Personnel workflows, current technology baseline, and known acceptance gaps.

@@ -1,6 +1,6 @@
 # UI/UX Guidelines
 
-## Current application and design baseline — 2026-12-12
+## Current application and design baseline — 2026-12-24
 
 This document combines current design rules with dated UI decisions retained as project history. The dated sections below record what was approved or pending at that time; their old “Next”, “deferred”, “not implemented”, or “pending” statements are not the current application status unless they are repeated in the current references.
 
@@ -11,6 +11,14 @@ This document combines current design rules with dated UI decisions retained as 
 - Current known browser-acceptance and integration gaps are tracked in [Development Plan](DEVELOPMENT_PLAN.md); visual approval or the presence of a route is not by itself proof of complete end-to-end acceptance.
 - Historical prototype descriptions of harvest/expiry fields, sample-only behavior, or unimplemented modules must not override the current schema and code.
 
+
+## Current transaction feedback
+
+Show one top-right notification for a transaction result. Use tinted green for success, blue for information, amber for warnings and red for errors. Success and information last five seconds. Warnings and errors last eight. The countdown pauses on hover or focus. The close button dismisses immediately. Preserve all validation messages and input values without repeating the alert inside the modal. Keep progress, empty states and recovery actions visible where needed.
+
+The staff login uses the existing logo, email, password toggle and sign-in button. Account portraits use small circles to the left of names in management tables and the sidebar. Inventory Overview switches units without a page reload.
+
+## Historical UI checkpoints
 
 ## Approved Dashboard spoilage alerts - 2026-11-18
 

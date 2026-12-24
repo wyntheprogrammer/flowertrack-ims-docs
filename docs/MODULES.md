@@ -1,8 +1,14 @@
 # System Modules
 
-**Current application module map — 2026-12-12**
+**Current application module map — 2026-12-24**
 
 The following reflects the routes, controllers, and services in the committed FlowerTrack application `main` branch. The detailed dated specifications retained below are historical design/approval notes; a statement in an older section that a module is only a prototype or has no backend must not override this current implementation map.
+
+Inventory movements update daily observations. The next ordinary movement can fill earlier gaps for that batch. Opening Spoilage Prediction or running `php artisan spoilage:train` also checks completed days. Login and logout only record authentication activity in this context. Eligible live drafts can affect forecasts today.
+
+Each bouquet has a primary stem for forecasting. Multiple bouquets can share that stem. Each batch captures its stems-per-bouquet count. The system converts opening and spoiled quantities to stem equivalents for modeling only. It deducts physical stock in the product’s own unit.
+
+The Dashboard unit selector switches between two charts from one snapshot. Inventory and Batches request movement history on demand. Local demonstration screens can resolve legacy client names through the current presentation profiles without rewriting sales or audit records.
 
 ## 1. Supplier/Admin modules
 

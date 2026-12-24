@@ -1,6 +1,6 @@
 # System Architecture
 
-**Last updated:** 2026-12-12  
+**Last updated:** 2026-12-24<br>
 **Application source of truth:** [wyntheprogrammer/flowertrack-ims](https://github.com/wyntheprogrammer/flowertrack-ims) `main`  
 **Documentation repository:** [wyntheprogrammer/flowertrack-ims-docs](https://github.com/wyntheprogrammer/flowertrack-ims-docs)
 
@@ -178,6 +178,10 @@ Key implementation: `InventoryService`, `InventoryBatch`, `InventoryOperation`, 
 ### 4.7 Spoilage observations and forecasting
 
 Spoilage forecasting is an integrated feature of the Laravel application, not a separately deployed prediction microservice.
+
+Inventory movements update daily observations. The next ordinary movement can fill earlier gaps for that batch. Opening Spoilage Prediction or running `php artisan spoilage:train` also checks completed days. Login and logout only record authentication activity in this context. Eligible live drafts can affect forecasts today.
+
+Each bouquet has a primary stem for forecasting. Multiple bouquets can share that stem. Each batch captures its stems-per-bouquet count. The system converts opening and spoiled quantities to stem equivalents for modeling only. It deducts physical stock in the product’s own unit.
 
 - `BatchObservationService` records daily batch observations and maintains the observation history used for model input.
 - `BatchDayClosingService` supports daily observation closing/completeness.

@@ -1,6 +1,6 @@
 # Database Schema
 
-**Last verified:** 2026-12-12  
+**Last verified:** 2026-12-24<br>
 **Source of truth:** The application repository's committed migrations on `main`.  
 **Application repository:** [wyntheprogrammer/flowertrack-ims](https://github.com/wyntheprogrammer/flowertrack-ims)  
 **Status:** Implemented schema. This document describes the final schema after all migrations currently committed to `main`; it is not a proposed or placeholder design.
@@ -69,8 +69,11 @@ Catalog identity for products sold by the business.
 | `description` | Text | |
 | `image_path` | Nullable string | Catalog image path |
 | `status` | Enum: `Active`, `Inactive`; default `Active` | |
-| `spoilage_model` | Nullable JSON | Flower-level model configuration/metadata |
+| `spoilage_model` | Nullable JSON | Trained stem model and metadata |
+| `component_stem_flower_id` | Nullable FK to flowers | Primary stem used for bouquet forecasting. Indexed and shared across bouquets. |
 | `created_at`, `updated_at` | Timestamps | |
+
+The `bouquet_stems` table records catalog links with composite primary key `(bouquet_id, stem_id)`. Both reference flowers with cascading deletion of the link. The model uses the primary stem rather than counting every linked variety.
 
 The nullable `spoilage_model` column was added after the original flower table migration.
 
@@ -115,6 +118,7 @@ Received stock grouped into batches.
 | `received_quantity` | Unsigned integer | Quantity in the receiving unit |
 | `receiving_unit` | String(20) | Unit used at receipt |
 | `conversion_factor` | Unsigned integer | Conversion captured for this batch |
+| `stems_per_bouquet` | Nullable unsigned integer | Forecast conversion recorded at receipt |
 | `initial_quantity` | Unsigned integer | Initial normalized stock quantity |
 | `remaining_quantity` | Unsigned integer | Remaining normalized stock quantity |
 | `spoiled` | Boolean, default `false` | Batch spoilage flag |
@@ -378,7 +382,9 @@ One daily operational observation per inventory batch.
 | `spoiled_quantity` | Unsigned integer, default `0` | |
 | `released_quantity` | Unsigned integer, default `0` | |
 | `closing_quantity` | Unsigned integer | |
-| `is_complete` | Boolean, default `false` | Only verified/completed days are eligible for model history |
+| `is_complete` | Boolean, default `false` | Required for prior days. Valid current-day ledger drafts are eligible. |
+| `stems_per_bouquet` | Nullable unsigned integer | Batch conversion snapshot |
+| `stem_equivalent_opening_quantity`, `stem_equivalent_spoiled_quantity` | Nullable unsigned integers | Exposure and spoilage in stem units |
 | `exclusion_reason` | Nullable string | |
 | `source` | Nullable string(40) | Collection provenance |
 | `collected_by` | Nullable foreign key to `users.id` | Nulls on user deletion |
@@ -510,6 +516,9 @@ The current schema is assembled from the following migration sequence on applica
 | `2026_11_24_114410_remove_harvest_and_expiry_dates_from_inventory_batches_table.php` | Removes batch harvest/expiry dates |
 | `2026_11_24_114411_remove_harvest_date_from_batch_daily_observations_table.php` | Removes observation harvest date |
 | `2026_11_26_133330_create_delivery_fee_settings.php` | Delivery fee setting and order fee snapshot |
+| `2026_12_12_000001_create_bouquet_stems_table.php` | Bouquet and stem links |
+| `2026_12_12_120000_add_bouquet_stem_tracking.php` | Primary stem and conversion snapshots |
+| `2026_12_12_130000_allow_shared_component_stems.php` | Replace primary stem uniqueness with a lookup index |
 
 ## 14. Keeping this document accurate
 

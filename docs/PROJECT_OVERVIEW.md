@@ -1,6 +1,6 @@
 # Project Overview
 
-**Last updated:** 2026-12-12  
+**Last updated:** 2026-12-24<br>
 **Application baseline:** [FlowerTrack IMS](https://github.com/wyntheprogrammer/flowertrack-ims), `main`  
 **Documentation baseline:** [FlowerTrack IMS Documentation](https://github.com/wyntheprogrammer/flowertrack-ims-docs), `main`
 
@@ -34,7 +34,7 @@ Authorized delivery personnel have a separate assigned-delivery workflow for vie
 - Blade, JavaScript, CSS, Vite, and the project's declared npm dependencies provide the web interface and frontend build.
 - MariaDB/MySQL is the supported local database path documented for the XAMPP Windows setup.
 - Python forecasting is invoked by Laravel through a local process/JSON integration. It is not a separate network microservice.
-- The application uses Asia/Manila business dates for daily batch observations and activity-triggered catch-up.
+- Inventory movements update daily observations. The next ordinary movement can fill earlier gaps for that batch. Opening Spoilage Prediction or running `php artisan spoilage:train` also checks completed days. Login and logout only record authentication activity in this context. Eligible live drafts can affect forecasts today.
 
 Check the committed dependency manifests and actual installed runtime on the target device; historical local version numbers are not deployment guarantees.
 

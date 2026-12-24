@@ -1,8 +1,12 @@
 # Development Progress
 
-## Current application status and completed work — 2026-12-12
+## Current checkpoint — 2026-12-24
 
-**This section is the authoritative current checkpoint.** The dated entries below it are a historical development log. Where an older entry describes work as pending, proposed, or not yet implemented, use this current checkpoint and the current source documents instead.
+Follow [Setup Guide](SETUP_GUIDE.md) for installation and [Daily Observations](DAILY_OBSERVATIONS.md) for current forecasting behavior. The presentation includes 220 products, 23 accounts, optional stem images and monthly batches from January 2026. Shared notifications replace duplicate transaction banners.
+
+## Historical application checkpoint — 2026-12-12
+
+**Historical reference.** The dated entries below it are a historical development log. Where an older entry describes work as pending, proposed, or not yet implemented, use this current checkpoint and the current source documents instead.
 
 ### Repository baseline
 

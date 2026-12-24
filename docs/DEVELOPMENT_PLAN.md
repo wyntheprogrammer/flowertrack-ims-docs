@@ -1,6 +1,6 @@
 # Development Plan
 
-**Current plan review — 2026-12-12**
+**Current plan review — 2026-12-24**
 
 ## 1. Current project state
 
@@ -9,7 +9,7 @@ The original UI-first roadmap has evolved into an implemented Laravel applicatio
 - Supplier/Admin operational modules and their backends are present in application `main`: Dashboard, Flower Management, Inventory, Batch, Spoilage Prediction, Client Management, Orders, Deliveries, Sales/Payments, Reports, User Management, and Audit Trail.
 - The Client Storefront routes cover catalog, product detail, sign-in, cart, checkout, order confirmation/history, tracking, payment history, and profile.
 - Delivery Personnel routes cover assigned delivery listing, details, proof access, and delivery actions.
-- Daily observations, login/logout catch-up, Python forecasting, saved prediction refresh, and Dashboard current-risk alerts are implemented.
+- Daily observations, movement and prediction catch-up, Python forecasting, saved prediction refresh, and Dashboard current-risk alerts are implemented.
 - The detailed current route, service, and role map is in [MODULES.md](MODULES.md). Business behavior is in [BUSINESS_LOGIC.md](BUSINESS_LOGIC.md).
 
 “Implemented” means the application contains the corresponding route/controller/service workflow. It does not mean all production, real-data, browser, or deployment acceptance has been completed.

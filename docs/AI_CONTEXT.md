@@ -1,6 +1,6 @@
 # AI Context — FlowerTrack IMS
 
-## Current project context — 2026-12-12
+## Current project context — 2026-12-24
 
 This section is the current orientation point for AI-assisted work. The dated entries that follow are retained as project history. Do not treat an older entry's “Next” instruction, pending status, or prototype behavior as current without checking the latest documentation and application source.
 
@@ -27,6 +27,12 @@ When sources disagree, inspect the current application code and migrations. Trea
 - Spoilage forecasting runs through the local Python process/JSON integration; it is not a separate network microservice. Browser-triggered automatic refresh is not a queue worker or periodic scheduler.
 - The final database schema no longer includes batch `harvest_date` or `expiry_date` columns, nor a daily-observation `harvest_date` column. Do not reintroduce old prototype fields or freshness/expiry workflows without an explicitly approved schema change.
 - Product types include loose Stems and supplier-made finished Bouquets. No bouquet assembly/BOM or component-stem deduction is approved.
+
+Use [Setup Guide](SETUP_GUIDE.md) for all installation commands and current logins. The default seed creates 195 bouquets and 25 stems. Install stem images separately.
+
+Inventory movements update daily observations. The next ordinary movement can fill earlier gaps for that batch. Opening Spoilage Prediction or running `php artisan spoilage:train` also checks completed days. Login and logout only record authentication activity in this context. Eligible live drafts can affect forecasts today.
+
+Each bouquet has a primary stem for forecasting. Multiple bouquets can share that stem. Each batch captures its stems-per-bouquet count. The system converts opening and spoiled quantities to stem equivalents for modeling only. It deducts physical stock in the product’s own unit.
 
 ### Business rules that must not regress
 

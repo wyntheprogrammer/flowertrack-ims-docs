@@ -1,6 +1,6 @@
 # Requirements
 
-**Current implementation baseline — 2026-12-12**
+**Current implementation baseline — 2026-12-24**
 
 This section is the current reference for what the committed application implements and the business rules that remain approved. Older dated decisions and detailed prototype requirements below are retained as project history; where they conflict with this section or the current [BUSINESS_LOGIC.md](BUSINESS_LOGIC.md), they are superseded and must not be treated as current implementation status.
 
@@ -42,6 +42,8 @@ The table describes routed application capabilities, not a claim that every poss
 - Bouquet receipts are received as finished Bouquet units. No shop assembly, bill of materials, or component-stem deduction is part of the approved scope.
 - Mixed orders may contain both stems and bouquets. Quantities, reservations, and stock deductions use each item's own base unit.
 
+- Each bouquet has a primary stem for forecasting. Multiple bouquets can share that stem. Each batch captures its stems-per-bouquet count. The system converts opening and spoiled quantities to stem equivalents for modeling only. It deducts physical stock in the product’s own unit.
+
 ### 3.2 Inventory and batches
 
 - Stock-In creates a batch and records the receiving quantity, unit, conversion factor, storage condition, and normalized stock quantity.
@@ -73,7 +75,7 @@ The table describes routed application capabilities, not a claim that every poss
 
 - Daily batch observations are derived from inventory activity and are stored in the observation tables.
 - Stock-In creates the current-day draft; eligible inventory movements rebuild the same day's observation from the ledger within the transaction.
-- Successful eligible Admin/Supplier login and logout catch up missing completed Philippine dates, including zero-movement dates. Today remains a draft. There is no periodic/date-based scheduler.
+- Inventory movements update daily observations. The next ordinary movement can fill earlier gaps for that batch. Opening Spoilage Prediction or running `php artisan spoilage:train` also checks completed days. Login and logout only record authentication activity in this context. Eligible live drafts can affect forecasts today.
 - Forecasting uses persisted observation history and the Python process integration. Insufficient data or invalid/unavailable results must not be represented as a fabricated low-risk prediction.
 - Saved daily forecast paths support Daily, Weekly, Monthly, and Yearly presentation. Dashboard alerts use current eligible High/Critical forecasts; stale or unsupported predictions are excluded.
 

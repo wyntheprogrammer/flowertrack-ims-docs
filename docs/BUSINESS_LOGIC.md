@@ -1,6 +1,6 @@
 # Business Logic
 
-**Last reconciled:** 2026-12-12  
+**Last reconciled:** 2026-12-24<br>
 **Application source:** [wyntheprogrammer/flowertrack-ims](https://github.com/wyntheprogrammer/flowertrack-ims), `main`  
 **Purpose:** This document records the approved business rules and the current application behavior. Where the code on `main` does not yet enforce an approved rule, the discrepancy is called out explicitly instead of silently redefining the rule to match the defect.
 
@@ -17,7 +17,7 @@ Rules:
 
 - Stems and finished bouquets are separate stock items. Each has its own product code, description, category, minimum-stock threshold, price, and inventory batches.
 - The base unit follows the product type: Stem products use stems; Bouquet products use bouquets.
-- Receiving-unit conversion applies only within the same product's base unit. Never convert a bouquet into component stems or infer a bouquet recipe.
+- Each bouquet has a primary stem for forecasting. Multiple bouquets can share that stem. Each batch captures its stems-per-bouquet count. The system converts opening and spoiled quantities to stem equivalents for modeling only. It deducts physical stock in the product’s own unit.
 - Supplier-made bouquets are received directly as finished Bouquet stock. No in-house assembly, bill of materials, or loose-stem deduction is implied.
 - An order may contain both product types. Each order line snapshots product type, base unit, quantity, and price.
 - Selling one bouquet deducts one finished Bouquet unit (or the ordered number of bouquets) only. Do not deduct its component stems again.
@@ -233,21 +233,22 @@ The payment database status is not the same thing as the business-facing order p
 - Stock-In creates a same-day draft for the batch in the configured observation timezone (Asia/Manila).
 - Subsequent inventory movements rebuild the affected draft from the ledger within the inventory transaction.
 - Customer-order fulfillment is treated as a stock release, not as spoilage. Only movements whose reason is Spoilage contribute to the spoiled quantity.
-- A completed observation records opening quantity, spoiled quantity, released quantity, and closing quantity. Only complete, eligible, unexcluded historical days are used for model training/forecasting.
-- Today remains a draft. Successful eligible Admin/Supplier login and logout events trigger catch-up verification for missing completed days, including zero-movement days.
-- Failed/inactive accounts, temporary-password accounts, Clients, and Delivery users do not trigger catch-up.
-- There is no periodic/date-based observation scheduler in the approved workflow. If no eligible login/logout occurs, catch-up waits.
+- Inventory movements update daily observations. The next ordinary movement can fill earlier gaps for that batch. Opening Spoilage Prediction or running `php artisan spoilage:train` also checks completed days. Login and logout only record authentication activity in this context. Eligible live drafts can affect forecasts today.
+
 - Late inventory changes invalidate affected derived observations and rewind the closing checkpoint so the affected days can be verified again. A revision protects against advancing past a concurrent invalidation.
-- Catch-up processes a bounded number of pending dates per event (default seven); failures remain pending and must not block authentication.
+- General closing processes up to seven dates per pass by default. Incomplete work can be retried.
 - See [Daily Observations](DAILY_OBSERVATIONS.md) for operational collection and reconciliation details.
+
+<a id="flower-level-arima-forecasting"></a>
 
 ### 6.3 Flower-level ARIMA training and evaluation
 
-Batch daily observations remain the underlying records. For modeling, the application pools eligible batch observations by flower and calendar date:
+The model groups eligible batch observations by primary stem and Manila date. Unlinked bouquets or batches missing the required conversion are excluded from the prediction plan.
 
-`daily spoilage rate = SUM(spoiled_quantity) / SUM(opening_quantity)`
+`daily spoilage rate = total spoiled stem equivalents / total opening stem equivalents`
 
-- Only complete, unexcluded observations before the Philippine forecast date are eligible.
+- Earlier days must be complete. Today’s valid ledger draft is eligible. See [daily eligibility](DAILY_OBSERVATIONS.md#prediction-eligibility) for treatment of untouched batches.
+
 - Opening quantity must be positive and spoiled quantity must be between zero and opening quantity.
 - Verified zero-spoilage days count. Missing calendar dates remain missing; they are not filled with zero.
 - Training uses chronological 70/10/20 Training/Validation/Test partitions, with at least 30 Training days and nonempty Validation and Test sets (minimum 43 continuous observations).
@@ -257,9 +258,11 @@ Batch daily observations remain the underlying records. For modeling, the applic
 - Empty eligible history yields InsufficientData without a risk label.
 - Forecast output is advisory and must not be presented as a guarantee of actual losses.
 
+On opening or refreshing Spoilage Prediction, the page checks for changed stems, trains eligible ones in waves, then requests forecasts. The CLI can train independently of the browser. Both use input and engine fingerprints to skip unchanged models. Available CPU and memory limit parallel work. Model metadata lives in `flowers.spoilage_model` and batch results in `batch_spoilage_predictions`.
+
 ### 6.4 Forecast views and risk interpretation
 
-- The production prediction path is generated for a year of daily rates and can be presented in Daily, Weekly, Monthly, and Yearly views.
+- Forecasts start tomorrow in Manila. The same daily path supports 1 day, 7 days, 30 days and 12 rolling months. Quantities display as approximate whole units. Positive estimates below 0.5 display as less than one. Stored quantities keep their precision.
 - The batch risk label remains based on the cumulative seven-day exposure, not the full annual horizon.
 - Daily rates are accumulated as a cumulative loss fraction; for each daily rate (r), the cumulative fraction is (F = F + (1-F)r).
 - The cumulative fraction is applied to the batch's current remaining quantity to estimate predicted quantity. This is a risk estimate, not an automatic inventory adjustment.

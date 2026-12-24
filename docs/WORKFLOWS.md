@@ -1,6 +1,6 @@
 # Workflows
 
-**Current application workflows — 2026-12-12**
+**Current application workflows — 2026-12-24**
 
 These flows describe the implemented Laravel workflows and the approved business rules. Where a known implementation gap exists, it is identified rather than silently treated as intended behavior. For full business rules, see [BUSINESS_LOGIC.md](BUSINESS_LOGIC.md); for tables, see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
@@ -80,10 +80,11 @@ These flows describe the implemented Laravel workflows and the approved business
 
 1. Stock-In creates a daily draft observation for the batch and Philippine date.
 2. Relevant inventory movements rebuild that day's observation from the inventory ledger within the movement transaction.
-3. Eligible successful Admin/Supplier login and logout activity triggers catch-up of missing completed Philippine dates, including dates with no movement. Today remains a draft.
-4. Catch-up processes a bounded number of pending dates per event; failures remain pending and do not block authentication.
-5. No periodic/date-based scheduler is configured. If no eligible login/logout occurs, catch-up waits.
-6. Spoilage prediction reads completed, eligible observation history. PHP prepares a consistent input snapshot and invokes Python through Symfony Process using JSON.
+3. Reconcile a batch’s earlier gaps on its next ordinary movement. General closing runs during prediction checks, manual training or explicit recovery. Authentication does not trigger it.
+4. Pool stem-equivalent opening and spoiled counts by primary stem and date. Include valid same-day ledger drafts and completed prior days.
+5. Open Spoilage Prediction and leave it open while changed stems train. CLI training is also available independently.
+6. Laravel sends eligible history to Python as JSON. Forecasts begin tomorrow in Manila.
+
 7. Training results and forecast outputs are validated before being persisted. Input/model fingerprints prevent stale saved forecasts from being treated as current.
 8. Saved daily forecast paths are presented through Daily, Weekly, Monthly, and Yearly views.
 9. Dashboard current High/Critical alerts include only eligible current predictions; stale, missing, unsupported, invalid, and insufficient-data predictions are not counted as low risk.
