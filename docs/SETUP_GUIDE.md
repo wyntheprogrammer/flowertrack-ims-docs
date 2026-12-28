@@ -77,7 +77,7 @@ Keep PowerShell open. Use password `123` for these local test accounts.
 | [Delivery](http://127.0.0.1:8000/login) | parker@gmail.com |
 | [Client](http://127.0.0.1:8000/shop/sign-in) | potts@gmail.com |
 
-Check flower photos and Spoilage Prediction. In Reports, select the current month to see sales across different dates. **Fresh setup ends here.**
+Check flower photos and Spoilage Prediction. In Reports, select January 1, 2026 through today. Match customer stock-outs to sales and payments by order code. **Fresh setup ends here.**
 
 ## Update without losing records
 
