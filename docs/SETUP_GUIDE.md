@@ -1,7 +1,7 @@
 # FlowerTrack setup for Windows and XAMPP
 
 1. [Fresh installation with test data](#fresh-installation-with-test-data) — first time setting up FlowerTrack.
-2. [Pull the latest version and reload test data](#pull-the-latest-version) — already have FlowerTrack. To keep records, choose [4B](#keep-records).
+2. [Pull the latest version and reload test data](#pull-the-latest-version) — already have FlowerTrack.
 
 Use PowerShell. Run commands one at a time and stop if any command fails. [What do the PHP commands do?](PHP_COMMANDS.md)
 
@@ -11,7 +11,7 @@ Use PowerShell. Run commands one at a time and stop if any command fails. [What 
 
 Install [XAMPP](https://www.apachefriends.org/download.html), [Git](https://git-scm.com/install/windows), [PHP 8.3+ (8.x)](https://windows.php.net/download/), [Composer 2](https://getcomposer.org/download/), [Node.js 22.12+ or 24 LTS](https://nodejs.org/en/download), and [Python 3.14 x64](https://www.python.org/downloads/windows/). Check `php -v` because XAMPP may include an older version.
 
-Start **Apache** and **MySQL** in XAMPP. In [phpMyAdmin](http://localhost/phpmyadmin), create an **empty** database named `flowertrack_ims`. If it already contains records, [use Part 2](#update-without-losing-records).
+Start **Apache** and **MySQL** in XAMPP. In [phpMyAdmin](http://localhost/phpmyadmin), create an **empty** database named `flowertrack_ims`. Only use a disposable presentation database.
 
 ### 2. Download FlowerTrack
 
@@ -79,9 +79,9 @@ Keep PowerShell open. Use password `123` for these local test accounts.
 
 Check flower photos and Spoilage Prediction. In Reports, select January 1, 2026 through today. Match customer stock-outs to sales and payments by order code. **Fresh setup ends here.**
 
-<a id="update-without-losing-records"></a>
-
 ## Pull the latest version
+
+Follow all four steps after each update. **This workflow erases the presentation database and loads fresh test data.**
 
 ### 1. Back up your current version
 
@@ -116,9 +116,9 @@ if (-not (Test-Path .\.venv\Scripts\python.exe)) { py -3.14 -m venv .venv }
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-### 4A. Fresh reset for presentation
+### 4. Reset presentation data after every pull
 
-**Choose 4A or 4B, never both.** Start MySQL. Verify `.env` points to your disposable `flowertrack_ims` database and confirm your backup. **This deletes all tables and replaces all records.** [Keep existing records instead](#keep-records).
+Start MySQL. Verify `.env` points to your disposable `flowertrack_ims` database and confirm your backup. **This deletes all tables and replaces all records.**
 
 ```powershell
 php artisan optimize:clear
@@ -130,27 +130,4 @@ php artisan db:seed --class=FlowerTrackForecastSeeder
 php artisan serve
 ```
 
-The fresh seed includes accounts, orders and both payment examples. In **Sales & Payments**, check `GC-240021` and `BT-240022`. No extra payment seeder is needed. **Stop here.**
-
-<a id="keep-records"></a>
-
-### 4B. Keep existing records after steps 1–3
-
-Confirm `.env` points to your existing database and MySQL is running. **Do not run `migrate:fresh` on data you want to keep.**
-
-```powershell
-php artisan migrate:status
-php artisan migrate
-php artisan optimize:clear
-if (-not (Test-Path .\public\storage)) { php artisan storage:link }
-php artisan spoilage:train
-php artisan serve
-```
-
-[Sign in](http://127.0.0.1:8000/login) with your existing account. Check a previous order, a stock balance and a photo. Open **Spoilage Prediction** to refresh forecasts.
-
-**Older presentation database only:** If the two payment examples are missing, run this once in another terminal. It adds delivered orders, sales and stock-outs. Skip it on a live shop database.
-
-```powershell
-php artisan db:seed --class=DeliveryPaymentSeeder
-```
+The fresh seed includes accounts, orders and both payment examples. In **Sales & Payments**, check `GC-240021` and `BT-240022`. No extra payment seeder is needed.

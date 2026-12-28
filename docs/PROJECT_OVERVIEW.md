@@ -67,5 +67,5 @@ These are documented as gaps, not as approved changes to the business rules. Con
 - Treat application `main`, committed migrations, routes, services, and tests as the authority for implemented behavior.
 - Treat approved business rules as the authority for intended behavior when the code has a known defect; document the discrepancy rather than redefining the rule to match the defect.
 - Keep executable PHP, Blade, JavaScript, migrations, and tests in the application repository. Keep project explanations, requirements, architecture, workflows, setup instructions, and progress history in this documentation repository.
-- [Install FlowerTrack](SETUP_GUIDE.md) or [update an older installation](SETUP_GUIDE.md#update-without-losing-records).
+- [Install FlowerTrack](SETUP_GUIDE.md) or [update an older installation](SETUP_GUIDE.md#pull-the-latest-version).
 - Preserve useful dated decisions as history, but do not mistake historical prototype notes or old “next task” entries for current status.

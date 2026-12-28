@@ -1,7 +1,7 @@
 ## Windows upgrades and batch risk — 2026-12-28
 
 - Consolidated installation and upgrades in one guide. Added a [PHP command reference](PHP_COMMANDS.md) and varied demo transaction dates.
-- Added [steps to pull an older application checkout](SETUP_GUIDE.md#update-without-losing-records), including branch checks, backup, dependency installation, pending migrations and verification. The [installation guide](SETUP_GUIDE.md) keeps destructive demo resets separate.
+- Added [steps to pull an older application checkout](SETUP_GUIDE.md#pull-the-latest-version), including branch checks, backup, dependency installation, a full presentation reset and verification.
 - Documented the renamed `FlowerTrack` seeder, optional stem images, model training and forecast generation in order.
 - Recorded the [receipt-age calculation](BUSINESS_LOGIC.md#batch-age), partial coverage fallback, saved JSON fields and dated demo results.
 - Updated the [UI guide](UI_UX_GUIDELINES.md) for the shared flower popup, prediction progress, chart labels and removal of repeated module notes.
