@@ -4,7 +4,7 @@
 
 ## 1. Current project state
 
-The [older checkout upgrade](setup.md) and [first installation](SETUP_GUIDE.md) are separate procedures. Validate age adjustments against actual shop receipts before drawing conclusions about model accuracy. The local presentation uses synthetic spoilage patterns.
+The [older checkout upgrade](SETUP_GUIDE.md#update-without-losing-records) and [first installation](SETUP_GUIDE.md) are separate procedures. Validate age adjustments against actual shop receipts before drawing conclusions about model accuracy. The local presentation uses synthetic spoilage patterns.
 
 The original UI-first roadmap has evolved into an implemented Laravel application. The phase descriptions retained below are historical planning context and must not be read as evidence that all current work is still pending.
 

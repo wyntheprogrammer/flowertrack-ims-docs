@@ -13,7 +13,9 @@ The Laravel application source is maintained separately:
 
 ## Start here
 
-**Already have an older copy?** Follow [Pull the latest version and keep your data](docs/setup.md). Run Git commands inside the application folder.
+[PHP and Artisan command reference](docs/PHP_COMMANDS.md)
+
+**Already have an older copy?** Follow [Pull the latest version and keep your data](docs/SETUP_GUIDE.md#update-without-losing-records). Run Git commands inside the application folder.
 
 For a new computer or a disposable demo, use the [Windows installation guide](docs/SETUP_GUIDE.md). New presentations need the default seed, separate stem photos, model training and forecast generation. The [daily observation guide](docs/DAILY_OBSERVATIONS.md) explains when changes enter the model.
 
@@ -95,7 +97,7 @@ flowertrack-ims-docs/
 │   ├── MODULES.md
 │   ├── PROJECT_OVERVIEW.md
 │   ├── REQUIREMENTS.md
-│   ├── setup.md
+│   ├── PHP_COMMANDS.md
 │   ├── SETUP_GUIDE.md
 │   ├── SUPPLIER_UI_DESIGN_REFERENCE.md
 │   ├── SYSTEM_ARCHITECTURE.md
