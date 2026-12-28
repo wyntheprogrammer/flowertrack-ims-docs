@@ -13,9 +13,11 @@ The Laravel application source is maintained separately:
 
 ## Start here
 
-Use the [Windows installation and upgrade guide](docs/SETUP_GUIDE.md). Existing installations can update without reseeding. New presentations need the default seed, separate stem photos, model training and forecast generation. The [daily observation guide](docs/DAILY_OBSERVATIONS.md) explains when changes enter the model.
+**Already have an older copy?** Follow [Pull the latest version and keep your data](docs/setup.md). Run Git commands inside the application folder.
 
-## Current project baseline — 2026-12-24
+For a new computer or a disposable demo, use the [Windows installation guide](docs/SETUP_GUIDE.md). New presentations need the default seed, separate stem photos, model training and forecast generation. The [daily observation guide](docs/DAILY_OBSERVATIONS.md) explains when changes enter the model.
+
+## Current project baseline — 2026-12-28
 
 The documentation has been reconciled against the current application repository's committed migrations, routes, services, and implementation. Use the current reference documents below rather than older dated status notes or prototype descriptions.
 
@@ -93,6 +95,7 @@ flowertrack-ims-docs/
 │   ├── MODULES.md
 │   ├── PROJECT_OVERVIEW.md
 │   ├── REQUIREMENTS.md
+│   ├── setup.md
 │   ├── SETUP_GUIDE.md
 │   ├── SUPPLIER_UI_DESIGN_REFERENCE.md
 │   ├── SYSTEM_ARCHITECTURE.md

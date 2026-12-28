@@ -1,6 +1,6 @@
 # Business Logic
 
-**Last reconciled:** 2026-12-24<br>
+**Last reconciled:** 2026-12-28<br>
 **Application source:** [wyntheprogrammer/flowertrack-ims](https://github.com/wyntheprogrammer/flowertrack-ims), `main`  
 **Purpose:** This document records the approved business rules and the current application behavior. Where the code on `main` does not yet enforce an approved rule, the discrepancy is called out explicitly instead of silently redefining the rule to match the defect.
 
@@ -260,6 +260,18 @@ The model groups eligible batch observations by primary stem and Manila date. Un
 
 On opening or refreshing Spoilage Prediction, the page checks for changed stems, trains eligible ones in waves, then requests forecasts. The CLI can train independently of the browser. Both use input and engine fingerprints to skip unchanged models. Available CPU and memory limit parallel work. Model metadata lives in `flowers.spoilage_model` and batch results in `batch_spoilage_predictions`.
 
+<a id="batch-age"></a>
+
+### How batch age affects a seven-day advisory
+
+Age means calendar days since the recorded receipt. Day zero is the receipt date. It does not measure time since harvest or establish a shelf life.
+
+1. Laravel retains completed past observations grouped by receipt date within each stem and observation date. Opening and spoiled counts use stem equivalents. Today's eligible draft contributes to the daily ARIMA series but cannot teach a completed age outcome yet.
+2. During training, `scripts/spoilage/batch_age.py` requires at least five distinct receipt dates. It reserves later deliveries for validation. An age needs three earlier and two later receipt groups. At least two ages must qualify. Earlier observations crossing the validation cutoff are excluded from the age fit.
+3. Python pools losses by exposure and smooths each age rate toward the pooled baseline by adding the weight of one average-sized delivery. The age factor is the smoothed rate divided by the baseline. The profile is accepted only if its stock-weighted squared error on later deliveries is lower than the pooled baseline's. This comparison tests the age pattern, not the full ARIMA model.
+4. For each of the next seven dates, Python multiplies the stem ARIMA rate by the factor for the batch's age on that date, capped at 100%. Missing ages keep their original daily rates. If no age qualifies, the history changed since training or the forecast uses the historical fallback, the batch keeps the unadjusted path.
+5. Laravel compounds the seven daily rates, multiplies the resulting fraction by remaining stock in the batch's physical unit and classifies the fraction. The dashboard uses current saved batch estimates. The flower chart retains the original stem forecast and its own seven-day reference risk.
+
 ### 6.4 Forecast views and risk interpretation
 
 - Forecasts start tomorrow in Manila. The same daily path supports 1 day, 7 days, 30 days and 12 rolling months. Quantities display as approximate whole units. Positive estimates below 0.5 display as less than one. Stored quantities keep their precision.
@@ -268,7 +280,7 @@ On opening or refreshing Spoilage Prediction, the page checks for changed stems,
 - The cumulative fraction is applied to the batch's current remaining quantity to estimate predicted quantity. This is a risk estimate, not an automatic inventory adjustment.
 - Risk thresholds are: Low below 10%; Medium from 10% to below 25%; High from 25% to below 50%; Critical at 50% or above.
 - Yearly output is a long-range extrapolation of daily rates, not a validated seasonal-demand model. It must not be described as an annual prediction of the current stock quantity.
-- Predictions for batches of the same flower may share the same flower-level rate path while predicted quantities differ according to each batch's remaining stock.
+- Two batches can have different estimated percentages but the same risk label. A new receipt has no automatic Low classification.
 
 ## 7. Client accounts and access
 

@@ -1,6 +1,6 @@
 # Database Schema
 
-**Last verified:** 2026-12-24<br>
+**Last verified:** 2026-12-28<br>
 **Source of truth:** The application repository's committed migrations on `main`.  
 **Application repository:** [wyntheprogrammer/flowertrack-ims](https://github.com/wyntheprogrammer/flowertrack-ims)  
 **Status:** Implemented schema. This document describes the final schema after all migrations currently committed to `main`; it is not a proposed or placeholder design.
@@ -69,7 +69,7 @@ Catalog identity for products sold by the business.
 | `description` | Text | |
 | `image_path` | Nullable string | Catalog image path |
 | `status` | Enum: `Active`, `Inactive`; default `Active` | |
-| `spoilage_model` | Nullable JSON | Trained stem model and metadata |
+| `spoilage_model` | Nullable JSON | Stem order, evaluation metrics, training fingerprints and optional `age_profile` factors |
 | `component_stem_flower_id` | Nullable FK to flowers | Primary stem used for bouquet forecasting. Indexed and shared across bouquets. |
 | `created_at`, `updated_at` | Timestamps | |
 
@@ -410,12 +410,12 @@ Stored prediction result for a batch and model input snapshot.
 | `input_hash` | String(64) | Input snapshot hash |
 | `status` | String(30), default `Pending` | Processing status |
 | `method` | Nullable string(100) | |
-| `predicted_fraction` | Nullable decimal(12,10) | |
-| `predicted_quantity` | Nullable decimal(20,6) | |
+| `predicted_fraction` | Nullable decimal(12,10) | Seven-day compounded batch fraction |
+| `predicted_quantity` | Nullable decimal(20,6) | Batch fraction × remaining stock at generation |
 | `risk_level` | Nullable string(20) | Risk classification |
 | `history_days` | Unsigned integer, default `0` | |
 | `message` | Nullable text | Explanation/fallback message |
-| `metadata` | Nullable JSON | |
+| `metadata` | Nullable JSON | `daily_rate_forecasts` holds the flower path. `batch_daily_rates` holds the batch week. `age_adjusted` indicates whether age factors were applied. |
 | `generated_at` | Nullable date-time | |
 | `created_at`, `updated_at` | Timestamps | |
 

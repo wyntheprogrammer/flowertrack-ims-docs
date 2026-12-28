@@ -1,3 +1,10 @@
+## Windows upgrades and batch risk — 2026-12-28
+
+- Added [steps to pull an older application checkout](setup.md), including branch checks, backup, dependency installation, pending migrations and verification. The [installation guide](SETUP_GUIDE.md) keeps destructive demo resets separate.
+- Documented the renamed `FlowerTrack` seeder, optional stem images, model training and forecast generation in order.
+- Recorded the [receipt-age calculation](BUSINESS_LOGIC.md#batch-age), partial coverage fallback, saved JSON fields and dated demo results.
+- Updated the [UI guide](UI_UX_GUIDELINES.md) for the shared flower popup, prediction progress, chart labels and removal of repeated module notes.
+
 ## Presentation setup and daily forecasting — 2026-12-24
 
 - Separated safe updates, empty database setup, restoration and destructive reset. Updated logins, optional image installation and forecast commands.

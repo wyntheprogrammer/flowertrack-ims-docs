@@ -1,6 +1,8 @@
 # Development Progress
 
-## Current checkpoint — 2026-12-24
+## Current checkpoint — 2026-12-28
+
+Use [setup.md](setup.md) to update an older checkout without reseeding. The shared popup now handles prediction progress. The existing batch risk column uses supported receipt-age factors while the flower chart retains its shared forecast. [Presentation checks](SETUP_GUIDE.md#verify-the-presentation) document results on an isolated database.
 
 Follow [Setup Guide](SETUP_GUIDE.md) for installation and [Daily Observations](DAILY_OBSERVATIONS.md) for current forecasting behavior. The presentation includes 220 products, 23 accounts, optional stem images and monthly batches from January 2026. Shared notifications replace duplicate transaction banners.
 

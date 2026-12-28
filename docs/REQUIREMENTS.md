@@ -1,6 +1,6 @@
 # Requirements
 
-**Current implementation baseline — 2026-12-24**
+**Current implementation baseline — 2026-12-28**
 
 This section is the current reference for what the committed application implements and the business rules that remain approved. Older dated decisions and detailed prototype requirements below are retained as project history; where they conflict with this section or the current [BUSINESS_LOGIC.md](BUSINESS_LOGIC.md), they are superseded and must not be treated as current implementation status.
 
@@ -72,6 +72,9 @@ The table describes routed application capabilities, not a claim that every poss
 - **Known implementation gap:** post-fulfillment refunds do not automatically create a compensating restock movement in every case. A traceable return/restock workflow is required before treating this as fully automated.
 
 ### 3.5 Daily observations and spoilage forecasting
+
+- Use [validated receipt-age factors](BUSINESS_LOGIC.md#batch-age) for supported days in an ARIMA batch forecast. Keep original rates for uncovered days. There is no automatic Low label on new stock.
+- Compare periods using the shared flower path. Show batch-specific estimates in the existing detail view and use current High and Critical batches for dashboard alerts.
 
 - Daily batch observations are derived from inventory activity and are stored in the observation tables.
 - Stock-In creates the current-day draft; eligible inventory movements rebuild the same day's observation from the ledger within the transaction.

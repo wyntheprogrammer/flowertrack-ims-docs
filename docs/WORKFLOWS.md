@@ -1,6 +1,6 @@
 # Workflows
 
-**Current application workflows — 2026-12-24**
+**Current application workflows — 2026-12-28**
 
 These flows describe the implemented Laravel workflows and the approved business rules. Where a known implementation gap exists, it is identified rather than silently treated as intended behavior. For full business rules, see [BUSINESS_LOGIC.md](BUSINESS_LOGIC.md); for tables, see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
@@ -83,10 +83,9 @@ These flows describe the implemented Laravel workflows and the approved business
 3. Reconcile a batch’s earlier gaps on its next ordinary movement. General closing runs during prediction checks, manual training or explicit recovery. Authentication does not trigger it.
 4. Pool stem-equivalent opening and spoiled counts by primary stem and date. Include valid same-day ledger drafts and completed prior days.
 5. Open Spoilage Prediction and leave it open while changed stems train. CLI training is also available independently.
-6. Laravel sends eligible history to Python as JSON. Forecasts begin tomorrow in Manila.
-
+6. Laravel sends eligible history and receipt dates to Python as JSON. Forecasts begin tomorrow in Manila. Python applies [validated age factors](BUSINESS_LOGIC.md#batch-age) to supported days in each batch week.
 7. Training results and forecast outputs are validated before being persisted. Input/model fingerprints prevent stale saved forecasts from being treated as current.
-8. Saved daily forecast paths are presented through Daily, Weekly, Monthly, and Yearly views.
+8. The flower chart shows the shared daily path over four periods. The batch table and Dashboard use the saved seven-day batch estimates.
 9. Dashboard current High/Critical alerts include only eligible current predictions; stale, missing, unsupported, invalid, and insufficient-data predictions are not counted as low risk.
 
 ## 10. Reports and audit

@@ -1,6 +1,6 @@
 # System Architecture
 
-**Last updated:** 2026-12-24<br>
+**Last updated:** 2026-12-28<br>
 **Application source of truth:** [wyntheprogrammer/flowertrack-ims](https://github.com/wyntheprogrammer/flowertrack-ims) `main`  
 **Documentation repository:** [wyntheprogrammer/flowertrack-ims-docs](https://github.com/wyntheprogrammer/flowertrack-ims-docs)
 
@@ -187,7 +187,8 @@ Each bouquet has a primary stem for forecasting. Multiple bouquets can share tha
 - `BatchDayClosingService` supports daily observation closing/completeness.
 - `SpoilagePredictionService` prepares consistent database snapshots, checks whether saved predictions still match their inputs, coordinates training/refresh, and persists prediction records.
 - `SpoilagePythonService` invokes the configured Python executable through Symfony Process. PHP and Python exchange structured JSON; Python does not connect directly to the application database.
-- Python scripts are under `scripts/spoilage`; dependencies are declared in `requirements.txt`.
+- Python dependencies are pinned in `requirements.txt`. In `scripts/spoilage`, `training_capacity.py` reports CPU and available memory, `predict.py` trains and forecasts, `batch_age.py` learns receipt-age factors and adjusts supported days, and `predict_many.py` runs a shared forecast per requested stem with separate seven-day batch paths.
+- The browser coordinates training waves and forecast refresh through `resources/js/supplier/spoilage-prediction.js`. The shared loader in `resources/js/loading.js` updates the same popup throughout the operation.
 - The forecasting implementation includes the Flower ARIMA model and a historical fallback method. Insufficient data is represented as unavailable rather than fabricated output.
 - Saved daily forecast paths are presented through Daily, Weekly, Monthly, and Yearly views. These are views over persisted forecast data, not four independent model runs.
 - Forecast records are associated with input/model signatures so changed inventory, observation history, or model code can invalidate stale results.

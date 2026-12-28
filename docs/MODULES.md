@@ -1,12 +1,14 @@
 # System Modules
 
-**Current application module map — 2026-12-24**
+**Current application module map — 2026-12-28**
 
 The following reflects the routes, controllers, and services in the committed FlowerTrack application `main` branch. The detailed dated specifications retained below are historical design/approval notes; a statement in an older section that a module is only a prototype or has no backend must not override this current implementation map.
 
 Inventory movements update daily observations. The next ordinary movement can fill earlier gaps for that batch. Opening Spoilage Prediction or running `php artisan spoilage:train` also checks completed days. Login and logout only record authentication activity in this context. Eligible live drafts can affect forecasts today.
 
 Each bouquet has a primary stem for forecasting. Multiple bouquets can share that stem. Each batch captures its stems-per-bouquet count. The system converts opening and spoiled quantities to stem equivalents for modeling only. It deducts physical stock in the product’s own unit.
+
+Opening Spoilage Prediction or using Refresh Daily Records starts the same popup. It checks daily records, trains changed stems and loads forecasts. The page shows the unadjusted flower chart and the saved batch risk separately. **View → Forecast method** indicates when batch age affected the result. See [batch risk](BUSINESS_LOGIC.md#batch-age).
 
 The Dashboard unit selector switches between two charts from one snapshot. Inventory and Batches request movement history on demand. Local demonstration screens can resolve legacy client names through the current presentation profiles without rewriting sales or audit records.
 
@@ -18,7 +20,7 @@ The Dashboard unit selector switches between two charts from one snapshot. Inven
 | Flower Management | Implemented | Stem/Bouquet catalog, product images/details, status management, catalog data |
 | Inventory Management | Implemented | Stock-In, manual Stock-Out, unit conversions/settings, reservations, movement ledger |
 | Batch Management | Implemented | Batch listing/details, storage metadata, quantity-derived status, history |
-| Spoilage Prediction | Implemented | Daily observations, training, refresh, saved forecast records, four forecast views |
+| Spoilage Prediction | Implemented | Stem ARIMA, receipt-age analysis, four flower views and seven-day batch advisories |
 | Client Management | Implemented | Client records, status management, account-related actions |
 | Order Management | Implemented | Order records, edits/actions, order history, stock reservations |
 | Delivery Management | Implemented | Delivery creation/assignment/actions, proof, delivery history, fee setting |

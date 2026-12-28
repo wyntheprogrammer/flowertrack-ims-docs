@@ -1,6 +1,6 @@
 # UI/UX Guidelines
 
-## Current application and design baseline — 2026-12-24
+## Current application and design baseline — 2026-12-28
 
 This document combines current design rules with dated UI decisions retained as project history. The dated sections below record what was approved or pending at that time; their old “Next”, “deferred”, “not implemented”, or “pending” statements are not the current application status unless they are repeated in the current references.
 
@@ -11,6 +11,13 @@ This document combines current design rules with dated UI decisions retained as 
 - Current known browser-acceptance and integration gaps are tracked in [Development Plan](DEVELOPMENT_PLAN.md); visual approval or the presence of a route is not by itself proof of complete end-to-end acceptance.
 - Historical prototype descriptions of harvest/expiry fields, sample-only behavior, or unimplemented modules must not override the current schema and code.
 
+
+## Shared loading and page layout
+
+- Use the shared flower popup in `resources/views/components/loading.blade.php`, `resources/css/loading.css` and `resources/js/loading.js`. Pair each job with its own handle. Change its label with `updateLoading` and release it in `finally`. Fast requests under about 200 ms normally finish without a popup.
+- Automatic and manual prediction refreshes use the same centered popup. Keep the tab open. Show progress there and use toasts for failures or manual completion. Do not restore the old training banners, method paragraph or separate corner indicator for predictions.
+- Keep module titles, page controls, meaningful dates, missing-forecast alerts, validation and recovery actions. Omit repeated instructions and dashboard coverage footers. Page ranges remain accessible to screen readers. Reports keep definitions on the selector and in applicable exports.
+- The flower chart uses **Average Daily Spoilage** and **Estimated Daily**, **Weekly**, **Monthly** or **Yearly Spoilage** with period-specific descriptions. Batch risk stays in the existing Risk Level column.
 
 ## Current transaction feedback
 

@@ -1,6 +1,6 @@
 # Project Overview
 
-**Last updated:** 2026-12-24<br>
+**Last updated:** 2026-12-28<br>
 **Application baseline:** [FlowerTrack IMS](https://github.com/wyntheprogrammer/flowertrack-ims), `main`  
 **Documentation baseline:** [FlowerTrack IMS Documentation](https://github.com/wyntheprogrammer/flowertrack-ims-docs), `main`
 
@@ -45,6 +45,7 @@ Check the committed dependency manifests and actual installed runtime on the tar
 - Physical stock is issued only on actual pickup completion or successful delivery, not merely on order placement, payment, preparation, or dispatch.
 - Each order accepts one exact full payment; partial, split, installment, underpaid, and overpaid payments are not supported.
 - Delivery fees are database-configured and the fee used is snapshotted on each order.
+- The flower chart uses a shared stem forecast. Seven-day batch estimates can differ by receipt age when earlier observations support the adjustment.
 - Actual spoilage is recorded as an inventory Stock-Out movement. Forecasts are advisory and never deduct stock or mark a batch spoiled automatically.
 - Current inventory-batch and daily-observation schemas do not contain harvest-date or expiry-date columns.
 
@@ -66,5 +67,5 @@ These are documented as gaps, not as approved changes to the business rules. Con
 - Treat application `main`, committed migrations, routes, services, and tests as the authority for implemented behavior.
 - Treat approved business rules as the authority for intended behavior when the code has a known defect; document the discrepancy rather than redefining the rule to match the defect.
 - Keep executable PHP, Blade, JavaScript, migrations, and tests in the application repository. Keep project explanations, requirements, architecture, workflows, setup instructions, and progress history in this documentation repository.
-- Use [SETUP_GUIDE.md](SETUP_GUIDE.md) as the single whole-application installation and environment setup guide.
+- [Install FlowerTrack](SETUP_GUIDE.md) or [update an older installation](setup.md).
 - Preserve useful dated decisions as history, but do not mistake historical prototype notes or old “next task” entries for current status.

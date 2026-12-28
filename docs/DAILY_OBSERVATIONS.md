@@ -1,6 +1,6 @@
 # Live Daily Batch Observations
 
-**Last reconciled:** 2026-12-24
+**Last reconciled:** 2026-12-28
 
 Inventory movements update daily observations. The next ordinary movement can fill earlier gaps for that batch. Opening Spoilage Prediction or running `php artisan spoilage:train` also checks completed days. Login and logout only record authentication activity in this context. Eligible live drafts can affect forecasts today.
 
@@ -50,6 +50,10 @@ Earlier dates require completed observations. Today’s eligible `inventory-ledg
 Each bouquet has a primary stem for forecasting. Multiple bouquets can share that stem. Each batch captures its stems-per-bouquet count. The system converts opening and spoiled quantities to stem equivalents for modeling only. It deducts physical stock in the product’s own unit.
 
 For example, two spoiled bouquets with six stems each contribute 12 spoiled stem equivalents. The inventory loses two bouquets. The stem’s rate uses all eligible opening exposure for that date. A changed rate can still round to the same visible estimate. See [training and risk](BUSINESS_LOGIC.md#flower-level-arima-forecasting).
+
+## Receipt age and current stock
+
+A receipt on December 25 has age zero that day. Its seven-day forecast starts December 26 and uses ages 1–7. A December 1 receipt uses ages 25–31 for the same dates. If factors exist only through age 29, the old batch uses the original ARIMA rates for ages 30 and 31. Only completed prior days supply age evidence. See [batch age and risk](BUSINESS_LOGIC.md#batch-age).
 
 ## Preserved business rules
 
