@@ -26,11 +26,22 @@ Open PowerShell in the FlowerTrack application folder containing `artisan`. Use 
 |---|---|
 | `php artisan migrate:status` | Show applied and pending migrations. |
 | `php artisan migrate --pretend` | Preview SQL for pending migrations. Still review the migration files and back up first. |
-| `php artisan migrate` | Apply pending schema changes to the configured database. Use for normal upgrades after backup. |
+| `php artisan migrate` | Apply pending schema changes to the configured database. The presentation reset uses the separate fresh command below. |
 | `php artisan db:seed` | Run DatabaseSeeder, which calls FlowerTrack. Use on a prepared empty demo database. Running again on recognized demo data keeps existing transactions. |
 | `php artisan db:seed --class=StemImageSeeder` | Install stem photos for the presentation catalog. |
 | `php artisan db:seed --class=PresentationAccountSeeder` | Update supported demo profiles and add missing presentation accounts. |
 | `php artisan migrate:fresh --seed` | **Drops all tables**, rebuilds the schema and seeds a new presentation. Only for a disposable demo database. |
+
+### Repair commands for older presentation data
+
+Skip both after a fresh seed.
+
+| Command | What it changes |
+|---|---|
+| `php artisan db:seed --class=DeliveryPaymentSeeder` | Adds missing delivered orders for GC-240021 and BT-240022 using the order and payment services. This consumes stock and creates sales. Existing references are skipped. |
+| `php artisan db:seed --class=PaymentProofSeeder` | Replaces only matching original receipt files. It cannot add missing orders or restore deleted images. |
+
+`DatabaseSeeder` calls `FlowerTrack`, which also runs `PresentationAccountSeeder`. Run `StemImageSeeder` separately as shown in the [Setup Guide](SETUP_GUIDE.md).
 
 ## Spoilage prediction
 

@@ -13,7 +13,7 @@ The Laravel application source is maintained separately:
 
 ## Start here
 
-[PHP and Artisan command reference](docs/PHP_COMMANDS.md)
+[Fresh installation](docs/SETUP_GUIDE.md#fresh-installation-with-test-data) · [Test accounts and proof checks](docs/SETUP_GUIDE.md#verify-the-presentation) · [PHP and Artisan commands](docs/PHP_COMMANDS.md)
 
 **Already have an older copy?** Follow [Pull and reset the presentation database](docs/SETUP_GUIDE.md#pull-the-latest-version). Run Git commands inside the application folder.
 

@@ -2,6 +2,8 @@
 
 ## Current checkpoint — 2026-12-28
 
+Private payment and delivery photos are available in [order and payment workflows](WORKFLOWS.md#review-payment-and-delivery-photos). Each completed month from January 2026 has three seeded paid pickups. Current-month orders also include two pending digital collections and a cash delivery.
+
 Use [the upgrade section](SETUP_GUIDE.md#pull-the-latest-version) to reset presentation data after each pull. The shared popup now handles prediction progress. The existing batch risk column uses supported receipt-age factors while the flower chart retains its shared forecast. [Presentation checks](SETUP_GUIDE.md#verify-the-presentation) document results on an isolated database.
 
 Follow [Setup Guide](SETUP_GUIDE.md) for installation and [Daily Observations](DAILY_OBSERVATIONS.md) for current forecasting behavior. The presentation includes 220 products, 23 accounts, optional stem images and monthly batches from January 2026. Shared notifications replace duplicate transaction banners.

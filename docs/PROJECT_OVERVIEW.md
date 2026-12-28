@@ -22,7 +22,7 @@ The operational panel supports dashboard monitoring and the management of flower
 
 ### Client storefront
 
-The Client experience is a separate ecommerce-style storefront. Current routes cover catalog browsing and product details, sign-in, cart, checkout/order submission, order confirmation and history, order tracking, payment history, and profile workflows.
+The Client experience is a separate ecommerce-style storefront. Current routes cover catalog browsing and product details, sign-in, cart, checkout/order submission, order confirmation and history, order tracking, payment history, private order photos and profile workflows.
 
 ### Delivery Personnel
 

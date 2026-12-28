@@ -6,6 +6,8 @@ This section is the current reference for what the committed application impleme
 
 ## 1. Product and architecture requirements
 
+- Order owners can enlarge their own payment and delivery photos. Direct image requests must check ownership. Internal remarks and file paths stay private. [Access by role](WORKFLOWS.md#review-payment-and-delivery-photos).
+
 - FlowerTrack IMS is a Laravel web application with distinct Supplier/Admin, Client Storefront, and Delivery Personnel experiences.
 - PHP is constrained to `^8.3`; the application uses Laravel 13 (Composer constraint `^13.17`), Blade, JavaScript, Bootstrap, Vite, and a MySQL-compatible database. The documented local baseline is MariaDB.
 - The browser is not authoritative for prices, totals, payment state, stock, permissions, or fulfillment. Laravel validates and enforces business rules.

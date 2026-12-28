@@ -200,6 +200,8 @@ The payment database status is not the same thing as the business-facing order p
 - Delivery personnel may act only on deliveries assigned to their account.
 - Dispatch moves the delivery/order into the Out for Delivery workflow.
 - Successful delivery requires recipient details, remarks, and proof of delivery according to the delivery action validation.
+
+- The assigned rider can then submit a full payment for verification. A transfer or GCash collection needs a reference and a second image. Each upload accepts JPEG, PNG or WebP up to 5 MB. Cash requires no payment photo. [Review permissions](WORKFLOWS.md#review-payment-and-delivery-photos).
 - Successful Delivered performs the reserved stock fulfillment and records delivery completion. The linked order is then Completed when full payment is confirmed.
 - Failed delivery requires a reason and remains in delivery history. It does not automatically cancel the order or release its reservation.
 - Delivery tracking is status-based; GPS/live location tracking is not part of the current workflow.

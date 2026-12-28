@@ -44,7 +44,8 @@ The current `/shop` route group provides the following:
 | Checkout/order submission | CheckoutOrderController |
 | Order confirmation and history | CheckoutOrderController / OrderHistoryController |
 | Order tracking | OrderTrackingController |
-| Payment history | PaymentHistoryController |
+| Payment history | PaymentHistoryController links each order to its details |
+| Private order photos | OrderHistoryController checks the signed-in client’s order on every image request |
 | Client profile | ProfileController |
 
 Public catalog/cart routes are distinct from authenticated Client-only order, tracking, payment, and profile routes. The storefront route group uses storefront session middleware.
@@ -52,6 +53,16 @@ Public catalog/cart routes are distinct from authenticated Client-only order, tr
 ## 3. Delivery Personnel
 
 The authenticated `/delivery` route group is restricted to the Delivery role. It provides assigned-delivery listing, detail, proof access, and delivery actions. DeliveryService filters the delivery user's data to records assigned to that user.
+
+### Protected image routes
+
+| Viewer | GET route |
+|---|---|
+| Admin or staff | `/supplier/deliveries/{delivery}/proof` and `/supplier/sales-payments/payments/{payment}/proof` |
+| Assigned rider | `/delivery/deliveries/{delivery}/proof` and `/delivery/deliveries/{delivery}/payment-proof` |
+| Client who owns the order | `/shop/orders/{order}/proof/{type}` where type is `delivery` or `payment` |
+
+See [photo review by role](WORKFLOWS.md#review-payment-and-delivery-photos).
 
 ## 4. Cross-module services and responsibilities
 

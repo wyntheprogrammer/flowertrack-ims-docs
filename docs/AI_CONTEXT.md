@@ -6,6 +6,8 @@ This section is the current orientation point for AI-assisted work. The dated en
 
 ### Current documentation baseline
 
+Use [the setup guide](SETUP_GUIDE.md) for a new PC or the full local presentation reset. See [proof access](WORKFLOWS.md#review-payment-and-delivery-photos) for the current role boundaries. Older prototype notes describe past behavior.
+
 The docs repository has been reconciled against the application repository's committed migrations, code, routes and current approved business rules. Use these documents as the starting references:
 
 - [Database schema](DATABASE_SCHEMA.md) — schema represented by committed migrations; migrations remain authoritative when investigating an exact column or relationship.

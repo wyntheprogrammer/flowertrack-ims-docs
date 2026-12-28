@@ -3,7 +3,7 @@
 1. [Fresh installation with test data](#fresh-installation-with-test-data) — first time setting up FlowerTrack.
 2. [Pull the latest version and reload test data](#pull-the-latest-version) — already have FlowerTrack.
 
-Use PowerShell. Run commands one at a time and stop if any command fails. [What do the PHP commands do?](PHP_COMMANDS.md)
+Use PowerShell in the **application** folder, not the docs folder. Run commands one at a time and stop if any command fails. [What do the PHP commands do?](PHP_COMMANDS.md)
 
 ## Fresh installation with test data
 
@@ -19,8 +19,9 @@ Start **Apache** and **MySQL** in XAMPP. In [phpMyAdmin](http://localhost/phpmya
 cd C:\xampp\htdocs
 git clone --branch main https://github.com/wyntheprogrammer/flowertrack-ims.git FlowerTrack
 cd FlowerTrack
-composer install
 Copy-Item .env.example .env
+composer install
+composer check-platform-reqs
 ```
 
 ### 3. Connect the database
@@ -58,6 +59,8 @@ py -3.14 -m venv .venv
 
 ### 5. Load test data and start FlowerTrack
 
+Wait for training to finish. If any stem fails, fix the error before generating forecasts.
+
 ```powershell
 php artisan migrate --seed
 php artisan db:seed --class=StemImageSeeder
@@ -66,7 +69,7 @@ php artisan db:seed --class=FlowerTrackForecastSeeder
 php artisan serve
 ```
 
-<a id="verify-the-presentation"></a>
+### Verify the presentation
 
 Keep PowerShell open. Use password `123` for these local test accounts.
 
@@ -75,9 +78,15 @@ Keep PowerShell open. Use password `123` for these local test accounts.
 | [Admin](http://127.0.0.1:8000/login) | doom@gmail.com |
 | [Staff](http://127.0.0.1:8000/login) | stark@gmail.com |
 | [Delivery](http://127.0.0.1:8000/login) | parker@gmail.com |
-| [Client](http://127.0.0.1:8000/shop/sign-in) | potts@gmail.com |
+| [Client · GCash](http://127.0.0.1:8000/shop/sign-in) | potts@gmail.com |
+| [Client · Bank Transfer](http://127.0.0.1:8000/shop/sign-in) | rogers@gmail.com |
 
-Check flower photos and Spoilage Prediction. In Reports, select January 1, 2026 through today. Match customer stock-outs to sales and payments by order code. **Fresh setup ends here.**
+- **Catalog and prediction** — Check 195 bouquets, 25 stems, their photos and batch forecasts.
+- **Sales & Payments** — Find pending GCash `GC-240021` (₱1,385) and Bank Transfer `BT-240022` (₱2,580). Open Confirm Payment to inspect both photos. Close without confirming to keep the example pending.
+- **Delivery and client portals** — Use [Assigned Deliveries](http://127.0.0.1:8000/delivery/deliveries) or [My Orders](http://127.0.0.1:8000/shop/orders). Open the matching order to enlarge each proof.
+- **Reports** — Select January 1, 2026 through today. Match sales, customer stock-outs and payments by order code.
+
+**Fresh setup ends here.**
 
 ## Pull the latest version
 
@@ -118,16 +127,22 @@ if (-not (Test-Path .\.venv\Scripts\python.exe)) { py -3.14 -m venv .venv }
 
 ### 4. Reset presentation data after every pull
 
-Start MySQL. Verify `.env` points to your disposable `flowertrack_ims` database and confirm your backup. **This deletes all tables and replaces all records.**
+Start MySQL. Check `APP_ENV=local`, `DB_CONNECTION=mysql` and `DB_DATABASE=flowertrack_ims` in `.env`. Confirm your backup. **The next reset drops all tables in the selected database.**
 
 ```powershell
-php artisan optimize:clear
 if (-not (Test-Path .\public\storage)) { php artisan storage:link }
 php artisan migrate:fresh --seed
+php artisan optimize:clear
 php artisan db:seed --class=StemImageSeeder
 php artisan spoilage:train
 php artisan db:seed --class=FlowerTrackForecastSeeder
 php artisan serve
 ```
 
-The fresh seed includes accounts, orders and both payment examples. In **Sales & Payments**, check `GC-240021` and `BT-240022`. No extra payment seeder is needed.
+The reset includes accounts, orders and payment examples. No extra payment seeder is needed. [Check the logins and proofs](#verify-the-presentation).
+
+### Quick fixes
+
+- **Old interface** — Confirm the build succeeded and press Ctrl+F5.
+- **Python not found** — Check `.venv\Scripts\python.exe`. Remove an outdated `SPOILAGE_PYTHON_BINARY` override from `.env` and run `php artisan config:clear`.
+- **Training skipped** — Unchanged stems can reuse their saved models.

@@ -288,7 +288,7 @@ Delivery fulfillment record associated with an order.
 | `status` | String(30), default `Pending` | |
 | `scheduled_at` | Nullable date-time | |
 | `recipient_name` | Nullable string(120) | |
-| `proof_path` | Nullable string | Proof-of-delivery path |
+| `proof_path` | Nullable string | Private delivery image under `delivery-proofs/` on the local disk |
 | `remarks` | Nullable text | |
 | `dispatched_at`, `delivered_at` | Nullable date-times | |
 | `created_at`, `updated_at` | Timestamps | |
@@ -315,6 +315,8 @@ Idempotent history of delivery actions.
 ## 7. Finance and refunds
 
 ### `finance_operations`
+
+For `kind = delivery_payment`, `metadata.proof_path` holds the private `payment-proofs/` image path when a photo was uploaded. Match `order_id` and `payment_id` to the receipt. The rider is identified by `actor_id`. The separate delivery photo belongs to `deliveries.proof_path`.
 
 Idempotency and audit context for finance operations.
 

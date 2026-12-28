@@ -40,7 +40,14 @@ These flows describe the implemented Laravel workflows and the approved business
 
 ## 5. Payment recording and confirmation
 
-1. Staff records one payment for the order's exact full total.
+### Who records the payment?
+
+- **Pickup** — Staff records the full amount when the order is Ready for Pickup. GCash and Bank Transfer require a reference. This form has no photo upload.
+- **Delivery** — After handoff, the assigned rider records the full amount. GCash and Bank Transfer require a reference and a payment photo. Cash needs neither.
+
+### Verification
+
+1. The order accepts one payment for its exact full total.
 2. Cash, GCash, and Bank Transfer are supported; non-cash methods require a payment reference.
 3. The payment is saved as Pending. Recording payment does not create a sale or issue stock.
 4. An authorized user confirms the payment after verification; the payment becomes Confirmed.
@@ -52,7 +59,7 @@ These flows describe the implemented Laravel workflows and the approved business
 **Approved rule:** Stock is issued only after staff confirms that the customer actually collected the order.
 
 1. The order remains reserved while being prepared and while Ready for Pickup.
-2. At actual customer collection, staff confirms pickup completion.
+2. At actual collection, staff confirms payment. The current implementation completes a ready pickup in that same action.
 3. The fulfillment transaction consumes the reservation and issues the required Stem/Bouquet quantities using FIFO allocation.
 4. A sale record and order completion timestamp are recorded.
 5. Repeated completion must not issue stock twice.
@@ -67,6 +74,18 @@ These flows describe the implemented Laravel workflows and the approved business
 4. Delivery proof is stored through Laravel's filesystem and accessed through an authorized route.
 5. On successful delivery, the completion transaction consumes the reservation, issues stock, records the sale, completes the delivery, and updates the linked order.
 6. Dispatch or an in-progress status does not deduct stock; successful delivery does.
+
+### Review payment and delivery photos
+
+| User | Where to look | What is visible |
+|---|---|---|
+| Admin or staff | Delivery Management → View | Delivery photo, payment method, status, reference and uploaded payment photo |
+| Admin or staff | Sales & Payments → Financial Details | Delivery photo and a payment thumbnail in the corresponding Payment History row |
+| Authorized verifier | Sales & Payments → Confirm Payment | Both available photos before confirmation |
+| Assigned rider | Assigned Deliveries → View | Assigned delivery photo and the payment photo submitted by that rider |
+| Order owner | My Orders → Order details or My Payments → order number | Delivery status, recipient, Manila time, payment details and available photos. Staff notes stay private. |
+
+Select a thumbnail to enlarge it. An order can be Delivered with a pending payment. Confirmation then completes the order without deducting stock again. On the client order page, Pending appears as **Pending Verification** and Confirmed as **Paid**. Refunded remains visible.
 
 ## 8. Cancellation and refunds
 

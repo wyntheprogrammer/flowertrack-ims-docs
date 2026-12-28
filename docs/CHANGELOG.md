@@ -1,5 +1,7 @@
 ## Windows upgrades and batch risk — 2026-12-28
 
+- Updated installation, reset, seeder and photo verification instructions against [application commit 6e53345](https://github.com/wyntheprogrammer/flowertrack-ims/commit/6e53345c0d48728e3358f86225a72a1b4522e05f).
+
 - Consolidated installation and upgrades in one guide. Added a [PHP command reference](PHP_COMMANDS.md) and varied demo transaction dates.
 - Added [steps to pull an older application checkout](SETUP_GUIDE.md#pull-the-latest-version), including branch checks, backup, dependency installation, a full presentation reset and verification.
 - Documented the renamed `FlowerTrack` seeder, optional stem images, model training and forecast generation in order.

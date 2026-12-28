@@ -28,7 +28,7 @@ This is one Laravel application with role-protected route groups and shared busi
 | Tables and exports | DataTables Bootstrap integration, ExcelJS, jsPDF, and jsPDF-AutoTable |
 | Frontend build | Vite with the Laravel Vite plugin |
 | Spoilage modelling | Python process invoked by PHP; NumPy, pandas, SciPy, and statsmodels are pinned in `requirements.txt` |
-| File handling | Laravel filesystem abstraction for catalog images and delivery proof files |
+| File handling | Public catalog photos and private delivery and payment photos served through [protected routes](MODULES.md#protected-image-routes) |
 | Automated checks | PHPUnit / Laravel feature tests |
 
 The frontend dependencies are installed through npm and compiled by Vite. Browser assets are not a separately deployed SPA. The exact installed package versions are determined by the committed lock files; version constraints in `composer.json` and `package.json` are not exact installed-version declarations.
