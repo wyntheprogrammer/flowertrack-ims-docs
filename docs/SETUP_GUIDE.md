@@ -9,7 +9,7 @@ Use PowerShell. Run commands one at a time and stop if any command fails. [What 
 
 ### 1. Prepare your PC
 
-Install XAMPP, Git, PHP 8.3+ (8.x), Composer 2, Node.js 22.12+ or 24 LTS, and Python 3.14 x64. Check `php -v` because XAMPP may include an older version.
+Install [XAMPP](https://www.apachefriends.org/download.html), [Git](https://git-scm.com/install/windows), [PHP 8.3+ (8.x)](https://windows.php.net/download/), [Composer 2](https://getcomposer.org/download/), [Node.js 22.12+ or 24 LTS](https://nodejs.org/en/download), and [Python 3.14 x64](https://www.python.org/downloads/windows/). Check `php -v` because XAMPP may include an older version.
 
 Start **Apache** and **MySQL** in XAMPP. In [phpMyAdmin](http://localhost/phpmyadmin), create an **empty** database named `flowertrack_ims`. If it already contains records, [use Part 2](#update-without-losing-records).
 
